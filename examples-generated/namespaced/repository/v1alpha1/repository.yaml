@@ -1,0 +1,27 @@
+apiVersion: repository.m.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  annotations:
+    meta.upbound.io/example-id: repository/v1alpha1/repository
+  labels:
+    testing.upbound.io/example-name: npmjs
+  name: npmjs
+  namespace: default
+spec:
+  forProvider:
+    anonymousRead: true
+    blobStoreSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    format: npm
+    kind: proxy
+    proxy:
+      remoteUrl: https://registry.npmjs.org
+      routingRuleSelector:
+        matchLabels:
+          testing.upbound.io/example-name: example
+    scan:
+      mode: quarantine
+      scannersRefs:
+      - name: example
+      severityThreshold: high

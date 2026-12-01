@@ -1,0 +1,15 @@
+apiVersion: iam.m.entrepotproj.io/v1alpha1
+kind: Role
+metadata:
+  annotations:
+    meta.upbound.io/example-id: iam/v1alpha1/role
+  labels:
+    testing.upbound.io/example-name: publisher
+  name: publisher
+  namespace: default
+spec:
+  forProvider:
+    actions:
+    - read
+    - write
+    description: Read and upload packages

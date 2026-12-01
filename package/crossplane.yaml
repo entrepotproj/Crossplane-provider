@@ -1,0 +1,22 @@
+apiVersion: meta.pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: provider-entrepot
+  annotations:
+    meta.crossplane.io/maintainer: Entrepot <https://github.com/entrepotproj>
+    meta.crossplane.io/source: github.com/entrepotproj/crossplane-provider
+    meta.crossplane.io/license: Apache-2.0
+    meta.crossplane.io/description: |
+      Manage Entrepot, the self-hosted package repository manager for
+      Kubernetes: repositories, blob stores, roles and bindings, service
+      accounts and tokens, scanners, waivers and policies.
+    meta.crossplane.io/readme: |
+      Configure a ProviderConfig with a secret holding {"url": ..., "token": ...}
+      (an Entrepot admin token), then create managed resources such as
+      Repository (repository.entrepotproj.io). Namespaced resources live under
+      *.m.entrepotproj.io. Documentation: https://docs.entrepotproj.io/crossplane/
+spec:
+  crossplane:
+    version: ">=v2.0.0"
+  capabilities:
+    - SafeStart

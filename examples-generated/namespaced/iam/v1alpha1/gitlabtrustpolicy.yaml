@@ -1,0 +1,16 @@
+apiVersion: iam.m.entrepotproj.io/v1alpha1
+kind: GitLabTrustPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: iam/v1alpha1/gitlabtrustpolicy
+  labels:
+    testing.upbound.io/example-name: platform
+  name: platform
+  namespace: default
+spec:
+  forProvider:
+    conditions:
+      project_path: platform/**
+      ref_protected: "true"
+    description: Protected pipelines of the platform group
+    gitlab: gitlab

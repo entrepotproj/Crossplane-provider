@@ -1,0 +1,104 @@
+name: Release
+
+# Every push to main runs CI, then semantic-release. When the commits since the
+# last v* tag include a fix, a feature or a breaking change, it tags the next
+# version and writes the GitHub release; the publish job then builds the
+# provider for amd64 and arm64 and pushes one multi-arch Crossplane package,
+# ghcr.io/entrepotproj/provider-entrepot:<tag>.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CROSSPLANE_CLI_VERSION: v2.5.0
+  PACKAGE: ghcr.io/entrepotproj/provider-entrepot
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    runs-on: ubuntu-latest
+    needs: ci
+    permissions:
+      contents: write
+    outputs:
+      published: ${{ steps.semrel.outputs.published }}
+      version: ${{ steps.semrel.outputs.version }}
+      tag: ${{ steps.semrel.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Baseline tag for the first release
+        # Versions follow the Terraform provider: the first release is v0.4.0,
+        # built from terraform-provider-entrepot v0.4.0. semantic-release would
+        # start at 1.0.0 in a repository without tags, so the first run tags
+        # the initial commit v0.3.0. Once any v* tag exists this does nothing.
+        run: |
+          if [ -z "$(git tag -l 'v*')" ]; then
+            git tag v0.3.0 "$(git rev-list --max-parents=0 HEAD | tail -n 1)"
+            git push origin v0.3.0
+          fi
+      - name: semantic-release
+        id: semrel
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          npx --yes
+          -p semantic-release@25.0.9
+          -p @semantic-release/exec@7.1.0
+          -p conventional-changelog-conventionalcommits@9.3.1
+          semantic-release
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    permissions:
+      contents: read
+      packages: write
+    # Both architectures cross-compile; a build takes a few minutes.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install the Crossplane CLI
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/crossplane" \
+            "https://cli.crossplane.io/stable/${CROSSPLANE_CLI_VERSION}/bin/linux_amd64/crossplane"
+          chmod +x "$RUNNER_TEMP/crossplane"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Build the packages
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          for arch in amd64 arm64; do
+            docker buildx build --platform "linux/$arch" --build-arg VERSION="$TAG" --load \
+              -t "provider-entrepot:$arch" .
+            crossplane xpkg build --package-root=package --examples-root=examples \
+              --embed-runtime-image="provider-entrepot:$arch" --package-file="provider-entrepot-$arch.xpkg"
+          done
+      - name: Push the package
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          crossplane xpkg push -f provider-entrepot-amd64.xpkg,provider-entrepot-arm64.xpkg "$PACKAGE:$TAG"
+          echo "Published $PACKAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"

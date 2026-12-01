@@ -1,0 +1,55 @@
+# npm: a hosted repository for internal packages, a pull-through cache of
+# npmjs.org scanned on first fetch, and a group that serves both at one URL.
+apiVersion: repository.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  name: npm-internal
+spec:
+  forProvider:
+    format: npm
+    kind: hosted
+    blobStore: default
+    description: Internal npm packages
+---
+apiVersion: repository.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  name: npmjs
+spec:
+  forProvider:
+    format: npm
+    kind: proxy
+    blobStore: default
+    proxy:
+      remoteUrl: https://registry.npmjs.org
+---
+apiVersion: repository.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  name: npm
+spec:
+  forProvider:
+    format: npm
+    kind: group
+    blobStore: default
+    group:
+      membersRefs:
+        - name: npm-internal
+        - name: npmjs
+---
+# A Docker Hub cache on its own hostname, usable as Docker Engine's
+# registry mirror (needs Entrepot 1.3.1 or later, and DNS/TLS for the name).
+apiVersion: repository.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  name: docker-hub
+spec:
+  forProvider:
+    format: docker
+    kind: proxy
+    blobStore: default
+    anonymousRead: true
+    proxy:
+      remoteUrl: https://registry-1.docker.io
+    docker:
+      host: hub.entrepot.example.com

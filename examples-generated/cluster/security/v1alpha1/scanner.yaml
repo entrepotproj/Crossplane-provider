@@ -1,0 +1,19 @@
+apiVersion: security.entrepotproj.io/v1alpha1
+kind: Scanner
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/scanner
+  labels:
+    testing.upbound.io/example-name: trivy
+  name: trivy
+spec:
+  forProvider:
+    rescanIntervalHours: 24
+    trivy:
+      serverTokenSecretRef:
+        key: example-key
+        name: example-secret
+        namespace: upbound-system
+      serverUrl: http://trivy.security.svc:4954
+      timeoutSeconds: 300
+    type: trivy

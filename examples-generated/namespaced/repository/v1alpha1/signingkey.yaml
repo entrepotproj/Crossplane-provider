@@ -1,0 +1,39 @@
+apiVersion: repository.m.entrepotproj.io/v1alpha1
+kind: SigningKey
+metadata:
+  annotations:
+    meta.upbound.io/example-id: repository/v1alpha1/signingkey
+  labels:
+    testing.upbound.io/example-name: apt
+  name: apt
+  namespace: default
+spec:
+  forProvider:
+    passphraseSecretRef:
+      key: example-key
+      name: example-secret
+    privateKeySecretRef:
+      key: attribute.signing-key.asc
+      name: example-secret
+    repositorySelector:
+      matchLabels:
+        testing.upbound.io/example-name: apt
+
+---
+
+apiVersion: repository.m.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  annotations:
+    meta.upbound.io/example-id: repository/v1alpha1/signingkey
+  labels:
+    testing.upbound.io/example-name: apt
+  name: apt
+  namespace: default
+spec:
+  forProvider:
+    blobStoreSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    format: apt
+    kind: hosted

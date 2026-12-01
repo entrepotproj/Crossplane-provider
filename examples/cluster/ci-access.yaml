@@ -1,0 +1,34 @@
+# A service account for CI that can publish to npm-internal. Its token is
+# written to the secret crossplane-system/ci-publisher-token (key "token").
+apiVersion: iam.entrepotproj.io/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: ci-publisher
+spec:
+  forProvider:
+    description: CI pipelines publishing internal packages
+---
+apiVersion: iam.entrepotproj.io/v1alpha1
+kind: RoleBinding
+metadata:
+  name: ci-publisher-npm
+spec:
+  forProvider:
+    role: developer
+    subjectType: user
+    subject: sa:ci-publisher
+    repositoryPattern: npm-internal
+---
+apiVersion: iam.entrepotproj.io/v1alpha1
+kind: ServiceAccountToken
+metadata:
+  name: ci-publisher
+spec:
+  forProvider:
+    name: ci
+    serviceAccountRef:
+      name: ci-publisher
+    expiresInDays: 90
+  writeConnectionSecretToRef:
+    name: ci-publisher-token
+    namespace: crossplane-system

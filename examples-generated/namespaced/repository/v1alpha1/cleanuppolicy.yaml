@@ -1,0 +1,38 @@
+apiVersion: repository.m.entrepotproj.io/v1alpha1
+kind: CleanupPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: repository/v1alpha1/cleanuppolicy
+  labels:
+    testing.upbound.io/example-name: npm_prereleases
+  name: npm-prereleases
+  namespace: default
+spec:
+  forProvider:
+    criteria:
+      keepLatest: 3
+      prereleaseOnly: true
+      publishedOlderThanDays: 30
+    description: Remove old release candidates
+    format: npm
+
+---
+
+apiVersion: repository.m.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  annotations:
+    meta.upbound.io/example-id: repository/v1alpha1/cleanuppolicy
+  labels:
+    testing.upbound.io/example-name: npm
+  name: npm
+  namespace: default
+spec:
+  forProvider:
+    blobStoreSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    cleanupPoliciesRefs:
+    - name: npm_prereleases
+    format: npm
+    kind: hosted

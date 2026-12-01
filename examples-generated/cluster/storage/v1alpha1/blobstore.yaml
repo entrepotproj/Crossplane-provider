@@ -1,0 +1,13 @@
+apiVersion: storage.entrepotproj.io/v1alpha1
+kind: BlobStore
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/blobstore
+  labels:
+    testing.upbound.io/example-name: efs
+  name: efs
+spec:
+  forProvider:
+    file:
+      path: /data/shared
+    type: file
