@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CROSSPLANE_CLI_VERSION: v2.4.3
+  CROSSPLANE_CLI_VERSION: v2.5.0
   PACKAGE: ghcr.io/entrepotproj/provider-entrepot
 
 jobs:
@@ -73,7 +73,7 @@ jobs:
       - name: Install the Crossplane CLI
         run: |
           curl -fsSL -o "$RUNNER_TEMP/crossplane" \
-            "https://releases.crossplane.io/stable/${CROSSPLANE_CLI_VERSION}/bin/linux_amd64/crank"
+            "https://cli.crossplane.io/stable/${CROSSPLANE_CLI_VERSION}/bin/linux_amd64/crossplane"
           chmod +x "$RUNNER_TEMP/crossplane"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Build the packages
