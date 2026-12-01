@@ -118,7 +118,9 @@ kubectl patch repository.repository.entrepotproj.io npm-internal --type=merge \
 eventually sh -c "curl -fsS -H 'Authorization: Bearer $TOKEN' $URL/api/v1/repositories/npm-internal | jq -e '.description == \"Updated by Crossplane\"'"
 
 step "Out-of-band changes are reverted"
-api /repositories/npm-internal | jq '.description = "changed by hand"' |
+# PUT takes the input fields only (not createdAt, stats, ...).
+api /repositories/npm-internal |
+  jq '{name, format, kind, blobStore, online, anonymousRead, hosted, description: "changed by hand"}' |
   curl -fsS -X PUT -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
     --data @- "$URL/api/v1/repositories/npm-internal" >/dev/null
 eventually sh -c "curl -fsS -H 'Authorization: Bearer $TOKEN' $URL/api/v1/repositories/npm-internal | jq -e '.description == \"Updated by Crossplane\"'"
