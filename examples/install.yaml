@@ -4,4 +4,4 @@ kind: Provider
 metadata:
   name: provider-entrepot
 spec:
-  package: ghcr.io/entrepotproj/provider-entrepot:v0.1.0
+  package: ghcr.io/entrepotproj/provider-entrepot:v0.4.0

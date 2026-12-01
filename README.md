@@ -21,7 +21,7 @@ kind: Provider
 metadata:
   name: provider-entrepot
 spec:
-  package: ghcr.io/entrepotproj/provider-entrepot:v0.1.0
+  package: ghcr.io/entrepotproj/provider-entrepot:v0.4.0
 ```
 
 ## Configure
@@ -131,6 +131,10 @@ make generate
 Every push to `main` runs CI, then [semantic-release](https://semantic-release.gitbook.io): a
 `fix:` commit makes a patch release, `feat:` a minor one and `!`/`BREAKING CHANGE:` a major one.
 The release job pushes the multi-arch package to `ghcr.io/entrepotproj/provider-entrepot:<tag>`.
+
+Versions started aligned with the Terraform provider: v0.4.0 is built from
+terraform-provider-entrepot v0.4.0. Later releases follow this repository's own commits, so
+check `go.mod` for the Terraform provider version a release contains.
 
 ## License
 

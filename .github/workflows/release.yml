@@ -40,6 +40,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Baseline tag for the first release
+        # Versions follow the Terraform provider: the first release is v0.4.0,
+        # built from terraform-provider-entrepot v0.4.0. semantic-release would
+        # start at 1.0.0 in a repository without tags, so the first run tags
+        # the initial commit v0.3.0. Once any v* tag exists this does nothing.
+        run: |
+          if [ -z "$(git tag -l 'v*')" ]; then
+            git tag v0.3.0 "$(git rev-list --max-parents=0 HEAD | tail -n 1)"
+            git push origin v0.3.0
+          fi
       - name: semantic-release
         id: semrel
         env:
