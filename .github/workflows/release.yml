@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CROSSPLANE_CLI_VERSION: v2.5.0
+  CROSSPLANE_CLI_VERSION: v2.4.3
   PACKAGE: ghcr.io/entrepotproj/provider-entrepot
 
 jobs:
