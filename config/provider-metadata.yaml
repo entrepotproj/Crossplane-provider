@@ -1,0 +1,638 @@
+name: entrepotproj/entrepot
+resources:
+    entrepot_blob_store:
+        subCategory: ""
+        description: A blob store holds repository content. file stores use a directory on a mounted volume (PVC, EBS, EFS) under the server's storage.allowedRoots; s3 stores use an S3-compatible bucket. Repositories choose their blob store at creation.
+        name: entrepot_blob_store
+        title: entrepot_blob_store Resource - entrepot
+        examples:
+            - name: efs
+              manifest: |-
+                {
+                  "file": {
+                    "path": "/data/shared"
+                  },
+                  "name": "shared",
+                  "type": "file"
+                }
+            - name: s3
+              manifest: |-
+                {
+                  "name": "artifacts",
+                  "s3": {
+                    "bucket": "my-entrepot-artifacts",
+                    "prefix": "prod",
+                    "redirect_downloads": true,
+                    "region": "eu-west-2"
+                  },
+                  "type": "s3"
+                }
+        argumentDocs:
+            access_key_id: (String) Leave unset to use the AWS default credential chain (IRSA).
+            bucket: (String)
+            endpoint: (String) Custom endpoint for MinIO, Ceph RGW, R2, …
+            file: (Attributes) Settings for type = "file". (see below for nested schema)
+            force_path_style: (Boolean) Use path-style addressing (MinIO).
+            id: (String) Same as name.
+            name: (String) Blob store name. Changing it forces a new store.
+            path: (String) Directory, e.g. /data/default.
+            prefix: (String) Key prefix inside the bucket.
+            redirect_downloads: (Boolean) Redirect large downloads to presigned S3 URLs.
+            region: (String)
+            s3: (Attributes) Settings for type = "s3". (see below for nested schema)
+            secret_access_key: '(String, Sensitive) Write-only: never returned by the API, so changes made outside Terraform are not detected.'
+            type: (String) file or s3. Changing it forces a new store.
+        importStatements:
+            - |-
+              # Blob stores are imported by name.
+              terraform import entrepot_blob_store.s3 artifacts
+    entrepot_cleanup_policy:
+        subCategory: ""
+        description: A cleanup policy deletes components matching all of its set criteria from the repositories that list it in cleanup_policies. Use the server's preview endpoint (or the UI) for a dry run before attaching a policy. A policy cannot be deleted while repositories use it; when repositories reference the policy resource, Terraform updates them first.
+        name: entrepot_cleanup_policy
+        title: entrepot_cleanup_policy Resource - entrepot
+        examples:
+            - name: npm_prereleases
+              manifest: |-
+                {
+                  "criteria": {
+                    "keep_latest": 3,
+                    "prerelease_only": true,
+                    "published_older_than_days": 30
+                  },
+                  "description": "Remove old release candidates",
+                  "format": "npm",
+                  "name": "npm-prereleases"
+                }
+              dependencies:
+                entrepot_repository.npm: |-
+                    {
+                      "blob_store": "default",
+                      "cleanup_policies": [
+                        "${entrepot_cleanup_policy.npm_prereleases.name}"
+                      ],
+                      "format": "npm",
+                      "kind": "hosted",
+                      "name": "npm-internal"
+                    }
+            - name: docker_untagged
+              manifest: |-
+                {
+                  "criteria": {
+                    "untagged_older_than_days": 7
+                  },
+                  "format": "docker",
+                  "name": "docker-untagged"
+                }
+              dependencies:
+                entrepot_repository.npm: |-
+                    {
+                      "blob_store": "default",
+                      "cleanup_policies": [
+                        "${entrepot_cleanup_policy.npm_prereleases.name}"
+                      ],
+                      "format": "npm",
+                      "kind": "hosted",
+                      "name": "npm-internal"
+                    }
+        argumentDocs:
+            criteria: (Attributes) What to delete. At least one criterion is required; all set criteria must match. (see below for nested schema)
+            description: (String) Free-form description.
+            format: '(String) Restrict the policy to repositories of one format (raw, pypi, npm, docker, apt, yum, helm). Unset: any format.'
+            id: (String) Same as name.
+            keep_latest: (Number) Always keep this many newest versions of each component.
+            last_downloaded_older_than_days: (Number) Components last downloaded more than this many days ago (never-downloaded components count from their publish date).
+            name: (String) Policy name. Changing it forces a new policy.
+            name_regex: (String) Go regular expression the component name must match.
+            prerelease_only: (Boolean) Only versions with a pre-release part (1.2.0-rc.1, 1.0.0.dev3).
+            published_older_than_days: (Number) Components published more than this many days ago.
+            repositories: (List of String) Repositories that currently use the policy (informational). It changes when repositories are configured and is refreshed on every read; it never causes a diff.
+            untagged_older_than_days: '(Number) Docker only: delete untagged manifests (and unreferenced layers) older than this many days.'
+            version_regex: (String) Go regular expression the version must match.
+        importStatements:
+            - |-
+              # Cleanup policies are imported by name.
+              terraform import entrepot_cleanup_policy.npm_prereleases npm-prereleases
+    entrepot_gitlab_trust_policy:
+        subCategory: ""
+        description: A GitLab trust policy lets GitLab CI/CD jobs authenticate with their id_token (no stored secrets). A job is matched to the policy when its token was issued by the named GitLab instance and every condition matches; bind roles to the policy with entrepot_role_binding (subject_type = "gitlab_policy"). Deleting a policy also deletes the role bindings that reference it.
+        name: entrepot_gitlab_trust_policy
+        title: entrepot_gitlab_trust_policy Resource - entrepot
+        examples:
+            - name: platform
+              manifest: |-
+                {
+                  "conditions": {
+                    "project_path": "platform/**",
+                    "ref_protected": "true"
+                  },
+                  "description": "Protected pipelines of the platform group",
+                  "gitlab": "gitlab",
+                  "name": "platform-protected"
+                }
+        argumentDocs:
+            conditions: '(Map of String) id_token claim → glob pattern; all must match. Common claims: project_path, namespace_path, ref, ref_type, ref_protected, environment, pipeline_source. * matches within a path segment, ** across segments and a|b either alternative, e.g. { project_path = "platform/**", ref_protected = "true" }.'
+            description: (String) Free-form description.
+            gitlab: (String) Name of a trusted GitLab instance from the server's auth.gitlab configuration (listed in GET /api/v1/system/info as gitlabInstances).
+            id: (String) Same as name.
+            name: (String) Policy name, used as the role binding subject. Changing it forces a new policy.
+        importStatements:
+            - |-
+              # GitLab trust policies are imported by name.
+              terraform import entrepot_gitlab_trust_policy.platform platform-protected
+    entrepot_repository:
+        subCategory: ""
+        description: 'A repository: hosted (you publish to it), proxy (pull-through cache of an upstream) or group (an ordered union of repositories of the same format).'
+        name: entrepot_repository
+        title: entrepot_repository Resource - entrepot
+        examples:
+            - name: npmjs
+              manifest: |-
+                {
+                  "anonymous_read": true,
+                  "blob_store": "default",
+                  "format": "npm",
+                  "kind": "proxy",
+                  "name": "npmjs",
+                  "proxy": {
+                    "remote_url": "https://registry.npmjs.org",
+                    "routing_rule": "internal-names"
+                  },
+                  "scan": {
+                    "mode": "quarantine",
+                    "scanners": [
+                      "trivy"
+                    ],
+                    "severity_threshold": "high"
+                  }
+                }
+            - name: downloads
+              manifest: |-
+                {
+                  "blob_store": "default",
+                  "format": "raw",
+                  "kind": "hosted",
+                  "name": "downloads",
+                  "scan": {
+                    "block_on_error": true,
+                    "block_until_scanned": true,
+                    "hold_seconds": 60,
+                    "mode": "quarantine",
+                    "scanners": [
+                      "metadefender"
+                    ]
+                  }
+                }
+            - name: docker_hub
+              manifest: |-
+                {
+                  "anonymous_read": true,
+                  "blob_store": "default",
+                  "docker": {
+                    "host": "hub.entrepot.example.com"
+                  },
+                  "format": "docker",
+                  "kind": "proxy",
+                  "name": "docker-hub",
+                  "proxy": {
+                    "remote_url": "https://registry-1.docker.io"
+                  }
+                }
+            - name: npm_internal
+              manifest: |-
+                {
+                  "blob_store": "default",
+                  "cleanup_policies": [
+                    "prune-prereleases"
+                  ],
+                  "format": "npm",
+                  "kind": "hosted",
+                  "lifecycle": [
+                    {
+                      "prevent_destroy": true
+                    }
+                  ],
+                  "name": "npm-internal"
+                }
+            - name: npm
+              manifest: |-
+                {
+                  "blob_store": "default",
+                  "format": "npm",
+                  "group": {
+                    "members": [
+                      "${entrepot_repository.npm_internal.name}",
+                      "${entrepot_repository.npmjs.name}"
+                    ],
+                    "prefer_hosted": true
+                  },
+                  "kind": "group",
+                  "name": "npm"
+                }
+            - name: apt
+              manifest: |-
+                {
+                  "blob_store": "default",
+                  "format": "apt",
+                  "hosted": {
+                    "apt": {
+                      "distributions": [
+                        {
+                          "architectures": [
+                            "amd64",
+                            "arm64",
+                            "all"
+                          ],
+                          "components": [
+                            "main"
+                          ],
+                          "name": "bookworm"
+                        },
+                        {
+                          "architectures": [
+                            "amd64",
+                            "all"
+                          ],
+                          "components": [
+                            "main"
+                          ],
+                          "name": "noble"
+                        }
+                      ]
+                    }
+                  },
+                  "kind": "hosted",
+                  "name": "apt-internal"
+                }
+        argumentDocs:
+            allow_redeploy: '(Boolean) Allow overwriting existing versions (for Docker: moving tags). Server default: false, true for Docker.'
+            anonymous_read: (Boolean) Allow unauthenticated reads.
+            apt: (Attributes) Apt distributions to publish. (see below for nested schema)
+            architectures: (List of String) Architectures, e.g. amd64, arm64, all.
+            blob_store: (String) Blob store for the repository's content. Changing it forces a new repository (content is not migrated).
+            block_on_error: '(Boolean) Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.'
+            block_until_scanned: '(Boolean) Quarantine mode: block downloads of components that have not been scanned yet. Server default: false.'
+            cleanup_policies: (List of String) Names of entrepot_cleanup_policys applied to the repository.
+            components: (List of String) Components (default main).
+            content_ttl_seconds: '(Number) Cache time for artifacts (default: never expire).'
+            description: (String)
+            distributions: (Attributes List) (see below for nested schema)
+            distro: '(String) Apt/Yum: distribution for vulnerability matching, e.g. debian-12, rocky-9.'
+            docker: (Attributes) Docker repositories only. Requires Entrepot 1.3.1 or later. (see below for nested schema)
+            format: (String) One of raw, pypi, npm, docker, apt, yum, helm. Changing it forces a new repository.
+            group: (Attributes) Required for kind = "group". (see below for nested schema)
+            hold_seconds: '(Number) Quarantine mode with block_until_scanned: keep a download of content that is still being scanned open for up to this many seconds, waiting for the verdict, instead of refusing it at once. When the hold runs out the client gets 503 with Retry-After. Server default: 0 (no hold). Requires Entrepot 1.2.0 or later.'
+            host: '(String) Hostname on which the registry API is this repository, e.g. hub.entrepot.example.com: images become host/image instead of entrepot-host/repository/image, and a Docker Hub proxy can be Docker Engine''s registry-mirrors entry. Point DNS and TLS for it at Entrepot. Unique across repositories, and not the server''s own host. The path form keeps working.'
+            hosted: (Attributes) Settings for kind = "hosted". (see below for nested schema)
+            id: (String) Same as name.
+            kind: (String) hosted, proxy or group. Changing it forces a new repository.
+            label: (String)
+            members: (List of String) Member repositories, searched in order.
+            metadata_ttl_seconds: (Number) Cache time for indexes/metadata (server default 3600).
+            mode: '(String) off, warn (record findings) or quarantine (block downloads). Server default: warn.'
+            name: (String) Repository name (part of client URLs). Changing it forces a new repository.
+            negative_cache_ttl_seconds: (Number) Cache time for upstream 404s (server default 300, -1 disables).
+            on_proxy_fetch: (Boolean)
+            on_upload: (Boolean)
+            online: (Boolean) Offline proxies serve only cached content.
+            origin: (String)
+            password: '(String, Sensitive) Write-only: never returned by the API, so changes made outside Terraform are not detected.'
+            prefer_hosted: '(Boolean) npm/PyPI/Helm: never serve a package name from proxy members when a hosted member has it (dependency-confusion protection). Server default: true.'
+            proxy: (Attributes) Required for kind = "proxy". (see below for nested schema)
+            remote_url: (String) Upstream URL, e.g. https://registry.npmjs.org.
+            repodata_depth: (Number) Directory depth at which repodata is generated (0 = root).
+            routing_rule: (String) Name of an entrepot_routing_rule restricting what is fetched upstream.
+            scan: (Attributes) Vulnerability scanning policy. (see below for nested schema)
+            scanners: (List of String) Names of entrepot_scanners to run.
+            severity_threshold: '(String) Lowest severity that quarantines. Server default: high.'
+            url: (String) URL to configure package clients with.
+            username: (String)
+            yum: (Attributes) Yum repodata settings. (see below for nested schema)
+        importStatements:
+            - |-
+              # Repositories are imported by name.
+              terraform import entrepot_repository.npm_internal npm-internal
+    entrepot_repository_signing_key:
+        subCategory: ""
+        description: 'Imports your own OpenPGP private key as the signing key of a hosted apt or yum repository (by default the server generates one on first use). The repository metadata is re-signed with the imported key. Drift: the private key is write-only. The provider computes the key''s fingerprint locally and compares it with the server''s active key on every refresh; if the key was rotated or replaced outside Terraform, the plan shows a fingerprint change and applying it imports the configured key again. Destroy rotates the key: the server replaces the imported key with a freshly generated one (a repository always has a signing key), so clients must fetch the new public key. The private key (and passphrase) are stored in the Terraform state; protect it accordingly.'
+        name: entrepot_repository_signing_key
+        title: entrepot_repository_signing_key Resource - entrepot
+        examples:
+            - name: apt
+              manifest: |-
+                {
+                  "passphrase": "${var.signing_key_passphrase}",
+                  "private_key": "${file(\"${path.module}/signing-key.asc\")}",
+                  "repository": "${entrepot_repository.apt.name}"
+                }
+              references:
+                passphrase: var.signing_key_passphrase
+                repository: entrepot_repository.apt.name
+              dependencies:
+                entrepot_repository.apt: |-
+                    {
+                      "blob_store": "default",
+                      "format": "apt",
+                      "kind": "hosted",
+                      "name": "apt-internal"
+                    }
+        argumentDocs:
+            algorithm: (String) Key algorithm, e.g. rsa4096 or ed25519.
+            created_at: (String) When the active key was imported or generated (RFC 3339).
+            fingerprint: (String) Fingerprint (upper-case hex) of the repository's active key.
+            id: (String) Same as repository.
+            passphrase: (String, Sensitive) Passphrase of a protected private key. The server stores the key decrypted (sealed with its secrets key), so changing only the passphrase makes no API call.
+            private_key: '(String, Sensitive) ASCII-armored OpenPGP private key (gpg --armor --export-secret-keys <id>) containing exactly one key with a usable signing (sub)key. Write-only: changes on the server are detected through fingerprint. Null after import until the next apply records it.'
+            public_key: (String) ASCII-armored public key to install on clients.
+            repository: (String) Name of a hosted apt or yum repository. Changing it forces a new resource.
+            url: (String) URL from which clients download the public key.
+        importStatements:
+            - |-
+              # Signing keys are imported by repository name. The private key cannot be
+              # read back: the next apply records the configured key (no API call when it
+              # matches the active key's fingerprint).
+              terraform import entrepot_repository_signing_key.apt apt-internal
+    entrepot_role:
+        subCategory: ""
+        description: 'A custom role: a named set of actions that entrepot_role_binding grants to users, groups, GitLab trust policies or all authenticated principals on matching repositories. The built-in roles (viewer, developer, maintainer, admin) are read-only and cannot be managed with this resource; reference them by name in role bindings (or read them with the entrepot_role data source).'
+        name: entrepot_role
+        title: entrepot_role Resource - entrepot
+        examples:
+            - name: publisher
+              manifest: |-
+                {
+                  "actions": [
+                    "read",
+                    "write"
+                  ],
+                  "description": "Read and upload packages",
+                  "name": "publisher"
+                }
+        argumentDocs:
+            actions: '(Set of String) Actions the role grants: any of read, write (upload/overwrite), delete and admin (manage the repository; on repository pattern * it grants system administration).'
+            description: (String) Free-form description.
+            id: (String) Same as name.
+            name: (String) Role name. Must not be a built-in role name. Changing it forces a new role.
+        importStatements:
+            - |-
+              # Custom roles are imported by name (built-in roles cannot be managed).
+              terraform import entrepot_role.publisher publisher
+    entrepot_role_binding:
+        subCategory: ""
+        description: 'Grants a role to a subject on the repositories matching a pattern. Bindings are immutable: changing any attribute replaces the binding. Subjects are users (OIDC usernames, or sa:'
+        name: entrepot_role_binding
+        title: entrepot_role_binding Resource - entrepot
+        examples:
+            - name: ci_npm
+              manifest: |-
+                {
+                  "repository_pattern": "npm-*",
+                  "role": "${entrepot_role.publisher.name}",
+                  "subject": "${entrepot_service_account.ci.username}",
+                  "subject_type": "user"
+                }
+              references:
+                role: entrepot_role.publisher.name
+                subject: entrepot_service_account.ci.username
+            - name: admins
+              manifest: |-
+                {
+                  "role": "admin",
+                  "subject": "platform-admins",
+                  "subject_type": "group"
+                }
+            - name: readers
+              manifest: |-
+                {
+                  "repository_pattern": "public-*",
+                  "role": "viewer",
+                  "subject_type": "authenticated"
+                }
+            - name: gitlab_ci
+              manifest: |-
+                {
+                  "repository_pattern": "internal-*",
+                  "role": "developer",
+                  "subject": "${entrepot_gitlab_trust_policy.platform.name}",
+                  "subject_type": "gitlab_policy"
+                }
+              references:
+                subject: entrepot_gitlab_trust_policy.platform.name
+        argumentDocs:
+            created_at: (String) Creation time (RFC 3339).
+            id: (String) Server-assigned binding ID (used for import).
+            repository_pattern: (String) Glob over repository names (default *, all repositories). A role with admin on * grants system administration. Changing it forces a new binding.
+            role: '(String) Role name: a built-in role (viewer, developer, maintainer, admin) or an entrepot_role. Changing it forces a new binding.'
+            subject: (String) Username (sa:<name> for service accounts), group name or trust policy name. Required unless subject_type = "authenticated", where it must be omitted. Changing it forces a new binding.
+            subject_type: (String) user, group (OIDC group), gitlab_policy (an entrepot_gitlab_trust_policy) or authenticated (anyone who is signed in). Changing it forces a new binding.
+        importStatements:
+            - |-
+              # Role bindings are imported by their ID (see GET /api/v1/role-bindings).
+              terraform import entrepot_role_binding.ci_npm 3f2b8f1e-6a0c-4f43-9f57-2d7f4b1c9e10
+    entrepot_routing_rule:
+        subCategory: ""
+        description: A routing rule limits which requests a proxy repository forwards upstream (set it with proxy.routing_rule on an entrepot_repository). Use it to stop internal package names from ever being fetched from a public registry (dependency confusion), or to allow only an approved set. A rule cannot be deleted while proxy repositories use it; when repositories reference the rule resource, Terraform updates them first.
+        name: entrepot_routing_rule
+        title: entrepot_routing_rule Resource - entrepot
+        examples:
+            - name: no_internal_upstream
+              manifest: |-
+                {
+                  "description": "Internal scopes are only served from hosted repositories",
+                  "matchers": [
+                    "^@acme/",
+                    "^acme-"
+                  ],
+                  "mode": "block",
+                  "name": "no-internal-upstream"
+                }
+              dependencies:
+                entrepot_repository.npmjs: |-
+                    {
+                      "blob_store": "default",
+                      "format": "npm",
+                      "kind": "proxy",
+                      "name": "npmjs",
+                      "proxy": {
+                        "remote_url": "https://registry.npmjs.org",
+                        "routing_rule": "${entrepot_routing_rule.no_internal_upstream.name}"
+                      }
+                    }
+        argumentDocs:
+            description: (String) Free-form description.
+            id: (String) Same as name.
+            matchers: (List of String) Go regular expressions over the package / image name or request path, e.g. ^@acme/ or ^acme-. The first matching expression decides.
+            mode: '(String) allow: only requests matching a matcher go upstream; block: matching requests never go upstream.'
+            name: (String) Rule name. Changing it forces a new rule.
+            repositories: (List of String) Proxy repositories that currently use the rule (informational). It changes when repositories are configured and is refreshed on every read; it never causes a diff.
+        importStatements:
+            - |-
+              # Routing rules are imported by name.
+              terraform import entrepot_routing_rule.no_internal_upstream no-internal-upstream
+    entrepot_scanner:
+        subCategory: ""
+        description: 'A vulnerability scanner that repositories can use through their scan.scanners setting. trivy and grype run the CLI on the Entrepot server (Trivy optionally in client/server mode); webhook delegates scans to an external service that calls back with results; metadefender sends the files of each package (and the layers of Docker images) to OPSWAT MetaDefender Core for malware analysis (Entrepot 1.2.0 or later). A scanner cannot be deleted while a repository uses it: remove it from the repositories'' scan.scanners first (Terraform does this in the right order when the repository references the scanner resource).'
+        name: entrepot_scanner
+        title: entrepot_scanner Resource - entrepot
+        examples:
+            - name: trivy
+              manifest: |-
+                {
+                  "name": "trivy",
+                  "rescan_interval_hours": 24,
+                  "trivy": {
+                    "server_token": "${var.trivy_token}",
+                    "server_url": "http://trivy.security.svc:4954",
+                    "timeout_seconds": 300
+                  },
+                  "type": "trivy"
+                }
+            - name: grype
+              manifest: |-
+                {
+                  "name": "grype",
+                  "type": "grype"
+                }
+            - name: webhook
+              manifest: |-
+                {
+                  "name": "acme-scan",
+                  "type": "webhook",
+                  "webhook": {
+                    "secret": "${var.scan_webhook_secret}",
+                    "timeout_seconds": 1800,
+                    "url": "https://scan.acme.example/entrepot"
+                  }
+                }
+            - name: metadefender
+              manifest: |-
+                {
+                  "metadefender": {
+                    "api_key": "${var.metadefender_api_key}",
+                    "rule": "Packages",
+                    "url": "https://metadefender.security.svc:8008",
+                    "web_url": "https://metadefender.example.com/#/public/process/dataId/{dataId}"
+                  },
+                  "name": "metadefender",
+                  "rescan_interval_hours": 168,
+                  "type": "metadefender"
+                }
+        argumentDocs:
+            api_key: '(String, Sensitive) API key, sent in the apikey header. Write-only: never returned by the API, so changes made outside Terraform are not detected. Removing it from the configuration keeps the value stored on the server. The stored key is dropped when url changes.'
+            binary: (String) Path to the grype CLI (server default grype).
+            ca_certificate: (String) PEM certificates to trust for url, when it uses an internal CA.
+            concurrency: (Number) Files of a component analysed at once (server default 4, at most 32).
+            enabled: (Boolean) Disabled scanners are skipped. Default true.
+            extra_args: (List of String) Extra command-line arguments passed to the scanner.
+            grype: (Attributes) Settings for type = "grype". May be omitted to use the defaults. (see below for nested schema)
+            hash_lookup: (Boolean) Reuse earlier analyses of the same content by the same rule, matched by sha256 (server default true).
+            id: (String) Same as name.
+            max_result_age_hours: (Number) Earlier analyses older than this are not reused (server default 24).
+            metadefender: '(Attributes) Settings for type = "metadefender" (required for that type): an OPSWAT MetaDefender Core server (REST API v5). Requires Entrepot 1.2.0 or later. (see below for nested schema)'
+            name: (String) Scanner name. Changing it forces a new scanner.
+            rescan_interval_hours: (Number) Re-scan components periodically, every this many hours (0, the default, never re-scans).
+            rule: (String) Workflow rule to process files with (server default rule when unset).
+            secret: '(String, Sensitive) HMAC-SHA256 key for the X-Entrepot-Signature header. Write-only: never returned by the API, so changes made outside Terraform are not detected. Removing it from the configuration keeps the value stored on the server.'
+            server_token: '(String, Sensitive) Token for the Trivy server. Write-only: never returned by the API, so changes made outside Terraform are not detected. Removing it from the configuration keeps the value stored on the server. The stored token is dropped when server_url changes.'
+            server_url: '(String) Trivy server for client/server mode, e.g. http://trivy:4954 (recommended: keeps one vulnerability DB).'
+            timeout_seconds: (Number) Scan timeout in seconds.
+            trivy: (Attributes) Settings for type = "trivy". May be omitted to use the defaults. (see below for nested schema)
+            type: (String) trivy, grype, webhook or metadefender. Changing it forces a new scanner.
+            url: (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+            web_url: (String) Link from findings to the result in the MetaDefender console; {dataId} is replaced, e.g. https://metadefender.example.com:8008/#/public/process/dataId/{dataId}.
+            webhook: (Attributes) Settings for type = "webhook" (required for that type). (see below for nested schema)
+        importStatements:
+            - |-
+              # Scanners are imported by name. Secrets (trivy.server_token, webhook.secret,
+              # metadefender.api_key) are not imported.
+              terraform import entrepot_scanner.trivy trivy
+    entrepot_service_account:
+        subCategory: ""
+        description: 'A service account: a non-human principal for automation. It authenticates with entrepot_service_account_token tokens and is granted access with entrepot_role_binding (subject_type = "user", subject = entrepot_service_account.'
+        name: entrepot_service_account
+        title: entrepot_service_account Resource - entrepot
+        examples:
+            - name: ci
+              manifest: |-
+                {
+                  "description": "CI publisher",
+                  "name": "ci"
+                }
+        argumentDocs:
+            description: (String) Free-form description (the account's display name). The API cannot update service accounts, so changing it forces a new service account (and new tokens).
+            id: (String) Same as name.
+            name: '(String) Service account name (without the sa: prefix). Changing it forces a new service account.'
+            user_id: (String) Server-assigned user ID.
+            username: '(String) Username to use as a role binding subject: sa:<name>.'
+        importStatements:
+            - |-
+              # Service accounts are imported by name (with or without the "sa:" prefix).
+              terraform import entrepot_service_account.ci ci
+    entrepot_service_account_token:
+        subCategory: ""
+        description: 'An API token (ent_…) for a service account. Tokens cannot be changed: changing any attribute revokes the token and issues a new one. The token value (secret) is returned by the server only when the token is created and is stored in the Terraform state — protect the state accordingly. After terraform import the secret is unknown (null); replace the token (e.g. with -replace) to obtain a new secret.'
+        name: entrepot_service_account_token
+        title: entrepot_service_account_token Resource - entrepot
+        examples:
+            - name: ci
+              manifest: |-
+                {
+                  "expires_in_days": 90,
+                  "name": "github-actions",
+                  "scopes": [
+                    "read",
+                    "write"
+                  ],
+                  "service_account": "${entrepot_service_account.ci.name}"
+                }
+              references:
+                service_account: entrepot_service_account.ci.name
+        argumentDocs:
+            created_at: (String) Creation time (RFC 3339).
+            expires_at: (String) Expiry time (RFC 3339); null for no expiry.
+            expires_in_days: '(Number) Lifetime in days; omit for a token that never expires. Only used at creation (not returned by the API, so null after import; setting it on an imported token just records the value). Changing it forces a new token. The token is not renewed automatically when it expires: replace it.'
+            hint: (String) Non-secret abbreviation of the token, e.g. ent_AbCd…wXyZ.
+            id: (String) Server-assigned token ID.
+            name: (String) Token name (shown in the UI and audit log). Changing it forces a new token.
+            scopes: (Set of String) Restrict the token to these actions (read, write, delete, admin) on top of the service account's role bindings. Omit for an unrestricted token (the attribute is then empty), unless the provider itself authenticates with a scoped token, in which case the server copies its scopes. Changing it forces a new token.
+            secret: '(String, Sensitive) The token value, for Authorization: Bearer or as a package-client password. Only known when Terraform created the token (null after import).'
+            service_account: '(String) Name of the service account (without the sa: prefix), e.g. entrepot_service_account.ci.name. Changing it forces a new token.'
+        importStatements:
+            - |-
+              # Tokens are imported as <service_account>/<token_id>. The secret cannot be
+              # recovered: after import it is null; replace the token to get a new one.
+              terraform import entrepot_service_account_token.ci ci/8d0c2a54-1f7e-4b61-a0c9-5e3f6d2b7a41
+    entrepot_waiver:
+        subCategory: ""
+        description: 'A vulnerability waiver: findings matching it are ignored when deciding whether to quarantine a component. Repositories and components are matched with globs. Expired waivers stay defined (and in state) but no longer apply.'
+        name: entrepot_waiver
+        title: entrepot_waiver Resource - entrepot
+        examples:
+            - name: xz
+              manifest: |-
+                {
+                  "component_pattern": "xz-utils@5.6.*",
+                  "expires_at": "2026-12-31T23:59:59Z",
+                  "reason": "Not shipped in production images; tracked in SEC-123",
+                  "vuln_id": "CVE-2024-3094"
+                }
+            - name: sandbox
+              manifest: |-
+                {
+                  "reason": "Experimental repositories are not scanned for policy",
+                  "repository_pattern": "sandbox-*",
+                  "vuln_id": "*"
+                }
+        argumentDocs:
+            component_pattern: (String) Glob over name or name@version of components, e.g. lodash@4.17.*. Default *.
+            created_at: (String) Creation time (RFC 3339, UTC).
+            created_by: (String) Principal that created the waiver.
+            expires_at: '(String) When the waiver stops applying, as an RFC 3339 timestamp (e.g. 2026-12-31T23:59:59Z). Unset: never expires.'
+            id: (String) Server-assigned waiver ID (used for import).
+            reason: (String) Why the finding is accepted (shown in the UI and audit log).
+            repository_pattern: (String) Glob over repository names. Default *.
+            vuln_id: (String) Vulnerability ID, e.g. CVE-2024-3094 or GHSA-…, or * for any vulnerability (then a repository or component pattern is required).
+        importStatements:
+            - |-
+              # Waivers are imported by their server-assigned ID.
+              terraform import entrepot_waiver.xz 3f0c2a8e-6b1d-4f7a-9c55-2d8e1b7a4c90

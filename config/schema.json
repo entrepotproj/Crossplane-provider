@@ -1,0 +1,1888 @@
+{
+  "format_version": "1.0",
+  "provider_schemas": {
+    "registry.terraform.io/entrepotproj/entrepot": {
+      "data_source_schemas": {
+        "entrepot_blob_store": {
+          "block": {
+            "attributes": {
+              "file": {
+                "computed": true,
+                "description": "Settings of a `file` store (null otherwise).",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "path": {
+                      "computed": true,
+                      "description": "Directory holding the blobs.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                }
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "name": {
+                "description": "Blob store name.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "s3": {
+                "computed": true,
+                "description": "Settings of an `s3` store (null otherwise).",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "access_key_id": {
+                      "computed": true,
+                      "description": "Access key ID (null when the AWS default credential chain is used).",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "bucket": {
+                      "computed": true,
+                      "description": "Bucket name.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "endpoint": {
+                      "computed": true,
+                      "description": "Custom S3 endpoint.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "force_path_style": {
+                      "computed": true,
+                      "description": "Whether path-style addressing is used.",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    },
+                    "prefix": {
+                      "computed": true,
+                      "description": "Key prefix inside the bucket.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "redirect_downloads": {
+                      "computed": true,
+                      "description": "Whether large downloads are redirected to presigned URLs.",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    },
+                    "region": {
+                      "computed": true,
+                      "description": "Bucket region.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                }
+              },
+              "type": {
+                "computed": true,
+                "description": "`file` or `s3`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "usage": {
+                "computed": true,
+                "description": "Current usage.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "blob_count": {
+                      "computed": true,
+                      "description": "Number of blobs stored.",
+                      "description_kind": "markdown",
+                      "type": "number"
+                    },
+                    "repositories": {
+                      "computed": true,
+                      "description": "Number of repositories using the store.",
+                      "description_kind": "markdown",
+                      "type": "number"
+                    },
+                    "total_bytes": {
+                      "computed": true,
+                      "description": "Total size of the blobs in bytes.",
+                      "description_kind": "markdown",
+                      "type": "number"
+                    }
+                  },
+                  "nesting_mode": "single"
+                }
+              }
+            },
+            "description": "Looks up a blob store by name, including its current usage. The S3 secret access key is never returned.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_repositories": {
+          "block": {
+            "attributes": {
+              "format": {
+                "description": "Only list repositories of this format (`raw`, `pypi`, `npm`, `docker`, `apt`, `yum`, `helm`).",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "names": {
+                "computed": true,
+                "description": "Names of the listed repositories, in the same order as `repositories`.",
+                "description_kind": "markdown",
+                "type": [
+                  "list",
+                  "string"
+                ]
+              },
+              "repositories": {
+                "computed": true,
+                "description": "The repositories.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "anonymous_read": {
+                      "computed": true,
+                      "description": "Whether unauthenticated reads are allowed.",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    },
+                    "blob_store": {
+                      "computed": true,
+                      "description": "Blob store holding the repository's content.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "format": {
+                      "computed": true,
+                      "description": "Repository format.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "computed": true,
+                      "description": "`hosted`, `proxy` or `group`.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "name": {
+                      "computed": true,
+                      "description": "Repository name.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "online": {
+                      "computed": true,
+                      "description": "Whether the repository is online.",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    },
+                    "url": {
+                      "computed": true,
+                      "description": "URL to configure package clients with.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "list"
+                }
+              }
+            },
+            "description": "Lists the repositories the provider's credentials can read, optionally of one format.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_repository": {
+          "block": {
+            "attributes": {
+              "anonymous_read": {
+                "computed": true,
+                "description": "Whether unauthenticated reads are allowed.",
+                "description_kind": "markdown",
+                "type": "bool"
+              },
+              "blob_store": {
+                "computed": true,
+                "description": "Blob store holding the repository's content.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "cleanup_policies": {
+                "computed": true,
+                "description": "Names of the cleanup policies applied (null when none).",
+                "description_kind": "markdown",
+                "type": [
+                  "list",
+                  "string"
+                ]
+              },
+              "description": {
+                "computed": true,
+                "description": "Description.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "docker": {
+                "computed": true,
+                "description": "Docker settings (null when not set).",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "host": {
+                      "computed": true,
+                      "description": "Hostname on which the registry API is this repository (images without the repository prefix).",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                }
+              },
+              "format": {
+                "computed": true,
+                "description": "Repository format (`raw`, `pypi`, `npm`, `docker`, `apt`, `yum`, `helm`).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "group": {
+                "computed": true,
+                "description": "Group settings (null unless `kind = \"group\"`).",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "members": {
+                      "computed": true,
+                      "description": "Member repositories, searched in order.",
+                      "description_kind": "markdown",
+                      "type": [
+                        "list",
+                        "string"
+                      ]
+                    },
+                    "prefer_hosted": {
+                      "computed": true,
+                      "description": "Whether hosted members win over proxy members for a package name.",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    }
+                  },
+                  "nesting_mode": "single"
+                }
+              },
+              "hosted": {
+                "computed": true,
+                "description": "Hosted settings (null unless `kind = \"hosted\"`).",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "allow_redeploy": {
+                      "computed": true,
+                      "description": "Whether existing versions (Docker: tags) may be overwritten.",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    },
+                    "apt": {
+                      "computed": true,
+                      "description": "Apt distributions published.",
+                      "description_kind": "markdown",
+                      "nested_type": {
+                        "attributes": {
+                          "distributions": {
+                            "computed": true,
+                            "description": "Distributions.",
+                            "description_kind": "markdown",
+                            "nested_type": {
+                              "attributes": {
+                                "architectures": {
+                                  "computed": true,
+                                  "description": "Architectures.",
+                                  "description_kind": "markdown",
+                                  "type": [
+                                    "list",
+                                    "string"
+                                  ]
+                                },
+                                "components": {
+                                  "computed": true,
+                                  "description": "Components.",
+                                  "description_kind": "markdown",
+                                  "type": [
+                                    "list",
+                                    "string"
+                                  ]
+                                },
+                                "label": {
+                                  "computed": true,
+                                  "description": "Release file Label.",
+                                  "description_kind": "markdown",
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "computed": true,
+                                  "description": "Distribution name, e.g. `bookworm`.",
+                                  "description_kind": "markdown",
+                                  "type": "string"
+                                },
+                                "origin": {
+                                  "computed": true,
+                                  "description": "Release file Origin.",
+                                  "description_kind": "markdown",
+                                  "type": "string"
+                                }
+                              },
+                              "nesting_mode": "list"
+                            }
+                          }
+                        },
+                        "nesting_mode": "single"
+                      }
+                    },
+                    "yum": {
+                      "computed": true,
+                      "description": "Yum repodata settings.",
+                      "description_kind": "markdown",
+                      "nested_type": {
+                        "attributes": {
+                          "repodata_depth": {
+                            "computed": true,
+                            "description": "Directory depth at which repodata is generated.",
+                            "description_kind": "markdown",
+                            "type": "number"
+                          }
+                        },
+                        "nesting_mode": "single"
+                      }
+                    }
+                  },
+                  "nesting_mode": "single"
+                }
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "kind": {
+                "computed": true,
+                "description": "`hosted`, `proxy` or `group`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "name": {
+                "description": "Repository name.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "online": {
+                "computed": true,
+                "description": "Whether the repository is online (offline proxies serve only cached content).",
+                "description_kind": "markdown",
+                "type": "bool"
+              },
+              "permissions": {
+                "computed": true,
+                "description": "Actions the provider's credentials may perform on the repository (`read`, `write`, `delete`, `admin`).",
+                "description_kind": "markdown",
+                "type": [
+                  "list",
+                  "string"
+                ]
+              },
+              "proxy": {
+                "computed": true,
+                "description": "Proxy settings (null unless `kind = \"proxy\"`).",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "content_ttl_seconds": {
+                      "computed": true,
+                      "description": "Cache time for artifacts (null: never expire).",
+                      "description_kind": "markdown",
+                      "type": "number"
+                    },
+                    "metadata_ttl_seconds": {
+                      "computed": true,
+                      "description": "Cache time for indexes/metadata (null: server default).",
+                      "description_kind": "markdown",
+                      "type": "number"
+                    },
+                    "negative_cache_ttl_seconds": {
+                      "computed": true,
+                      "description": "Cache time for upstream 404s (null: server default).",
+                      "description_kind": "markdown",
+                      "type": "number"
+                    },
+                    "remote_url": {
+                      "computed": true,
+                      "description": "Upstream URL.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "routing_rule": {
+                      "computed": true,
+                      "description": "Name of the routing rule restricting what is fetched upstream.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "username": {
+                      "computed": true,
+                      "description": "Upstream username.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                }
+              },
+              "scan": {
+                "computed": true,
+                "description": "Vulnerability scanning policy (null when not configured).",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "block_on_error": {
+                      "computed": true,
+                      "description": "Whether downloads of components whose latest scan failed are blocked (fail closed).",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    },
+                    "block_until_scanned": {
+                      "computed": true,
+                      "description": "Whether downloads are blocked until the first scan completes.",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    },
+                    "distro": {
+                      "computed": true,
+                      "description": "Apt/Yum distribution used for vulnerability matching.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "hold_seconds": {
+                      "computed": true,
+                      "description": "How long a download of content still being scanned waits for the verdict (0: refused at once).",
+                      "description_kind": "markdown",
+                      "type": "number"
+                    },
+                    "mode": {
+                      "computed": true,
+                      "description": "`off`, `warn` or `quarantine`.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    },
+                    "on_proxy_fetch": {
+                      "computed": true,
+                      "description": "Whether components cached by a proxy are scanned.",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    },
+                    "on_upload": {
+                      "computed": true,
+                      "description": "Whether uploads are scanned.",
+                      "description_kind": "markdown",
+                      "type": "bool"
+                    },
+                    "scanners": {
+                      "computed": true,
+                      "description": "Names of the scanners run.",
+                      "description_kind": "markdown",
+                      "type": [
+                        "list",
+                        "string"
+                      ]
+                    },
+                    "severity_threshold": {
+                      "computed": true,
+                      "description": "Lowest severity that quarantines.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                }
+              },
+              "url": {
+                "computed": true,
+                "description": "URL to configure package clients with.",
+                "description_kind": "markdown",
+                "type": "string"
+              }
+            },
+            "description": "Looks up a repository by name. The attributes mirror the `entrepot_repository` resource (without the write-only proxy password), plus the actions the provider's credentials may perform on it.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_role": {
+          "block": {
+            "attributes": {
+              "actions": {
+                "computed": true,
+                "description": "Actions the role grants (`read`, `write`, `delete`, `admin`).",
+                "description_kind": "markdown",
+                "type": [
+                  "list",
+                  "string"
+                ]
+              },
+              "builtin": {
+                "computed": true,
+                "description": "Whether the role is built in (and cannot be changed).",
+                "description_kind": "markdown",
+                "type": "bool"
+              },
+              "description": {
+                "computed": true,
+                "description": "Role description.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "name": {
+                "description": "Role name.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              }
+            },
+            "description": "Looks up a role (built-in such as `viewer`, `developer`, `maintainer`, `admin`, or custom) by name.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_signing_key": {
+          "block": {
+            "attributes": {
+              "algorithm": {
+                "computed": true,
+                "description": "Key algorithm, e.g. `rsa4096` or `ed25519`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "created_at": {
+                "computed": true,
+                "description": "When the active key was imported or generated (RFC 3339).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "fingerprint": {
+                "computed": true,
+                "description": "Fingerprint (upper-case hex) of the active key.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `repository`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "public_key": {
+                "computed": true,
+                "description": "ASCII-armored OpenPGP public key.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "repository": {
+                "description": "Name of a hosted `apt` or `yum` repository.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "url": {
+                "computed": true,
+                "description": "URL from which clients download the public key.",
+                "description_kind": "markdown",
+                "type": "string"
+              }
+            },
+            "description": "The public signing key of a hosted `apt` or `yum` repository, e.g. to install it on hosts (`/etc/apt/keyrings/…`, `rpm --import`). The server generates a key the first time one is needed, so reading this data source may create it.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_system_info": {
+          "block": {
+            "attributes": {
+              "anonymous_access": {
+                "computed": true,
+                "description": "Whether anonymous access is enabled server-wide.",
+                "description_kind": "markdown",
+                "type": "bool"
+              },
+              "base_url": {
+                "computed": true,
+                "description": "Public base URL of the server (used in repository URLs).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "formats": {
+                "computed": true,
+                "description": "Supported repository formats.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "kinds": {
+                      "computed": true,
+                      "description": "Repository kinds the format supports (`hosted`, `proxy`, `group`).",
+                      "description_kind": "markdown",
+                      "type": [
+                        "list",
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "computed": true,
+                      "description": "Format name, e.g. `npm`.",
+                      "description_kind": "markdown",
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "list"
+                }
+              },
+              "gitlab_instances": {
+                "computed": true,
+                "description": "GitLab instances whose CI job tokens (`id_token`) are accepted.",
+                "description_kind": "markdown",
+                "type": [
+                  "list",
+                  "string"
+                ]
+              },
+              "oidc_display_name": {
+                "computed": true,
+                "description": "Display name of the OIDC provider (empty when disabled).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "oidc_enabled": {
+                "computed": true,
+                "description": "Whether OIDC single sign-on is enabled.",
+                "description_kind": "markdown",
+                "type": "bool"
+              },
+              "version": {
+                "computed": true,
+                "description": "Server version.",
+                "description_kind": "markdown",
+                "type": "string"
+              }
+            },
+            "description": "Information about the Entrepot server: version, public URL, supported formats and enabled authentication features.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        }
+      },
+      "provider": {
+        "block": {
+          "attributes": {
+            "ca_cert_pem": {
+              "description": "PEM-encoded CA certificate(s) to trust in addition to the system roots.",
+              "description_kind": "markdown",
+              "optional": true,
+              "type": "string"
+            },
+            "insecure_skip_verify": {
+              "description": "Disable TLS certificate verification (testing only).",
+              "description_kind": "markdown",
+              "optional": true,
+              "type": "bool"
+            },
+            "timeout_seconds": {
+              "description": "HTTP request timeout (default 60).",
+              "description_kind": "markdown",
+              "optional": true,
+              "type": "number"
+            },
+            "token": {
+              "description": "API token: a service-account token (`ent_…`, recommended), an OIDC access token or the bootstrap token. Can be set with `ENTREPOT_TOKEN`.",
+              "description_kind": "markdown",
+              "optional": true,
+              "sensitive": true,
+              "type": "string"
+            },
+            "url": {
+              "description": "Base URL of the Entrepot server, e.g. `https://entrepot.example.com`. Can be set with `ENTREPOT_URL`.",
+              "description_kind": "markdown",
+              "optional": true,
+              "type": "string"
+            }
+          },
+          "description": "Configure [Entrepot](https://github.com/entrepotproj/entrepot) — repositories, blob stores, access control, scanning, cleanup and routing — as code.",
+          "description_kind": "markdown"
+        },
+        "version": 0
+      },
+      "resource_schemas": {
+        "entrepot_blob_store": {
+          "block": {
+            "attributes": {
+              "file": {
+                "description": "Settings for `type = \"file\"`.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "path": {
+                      "description": "Directory, e.g. `/data/default`.",
+                      "description_kind": "markdown",
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "name": {
+                "description": "Blob store name. Changing it forces a new store.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "s3": {
+                "description": "Settings for `type = \"s3\"`.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "access_key_id": {
+                      "description": "Leave unset to use the AWS default credential chain (IRSA).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "bucket": {
+                      "description_kind": "plain",
+                      "required": true,
+                      "type": "string"
+                    },
+                    "endpoint": {
+                      "description": "Custom endpoint for MinIO, Ceph RGW, R2, …",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "force_path_style": {
+                      "computed": true,
+                      "description": "Use path-style addressing (MinIO).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "bool"
+                    },
+                    "prefix": {
+                      "description": "Key prefix inside the bucket.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "redirect_downloads": {
+                      "computed": true,
+                      "description": "Redirect large downloads to presigned S3 URLs.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "bool"
+                    },
+                    "region": {
+                      "description_kind": "plain",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "secret_access_key": {
+                      "description": "Write-only: never returned by the API, so changes made outside Terraform are not detected.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "sensitive": true,
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "type": {
+                "description": "`file` or `s3`. Changing it forces a new store.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              }
+            },
+            "description": "A blob store holds repository content. `file` stores use a directory on a mounted volume (PVC, EBS, EFS) under the server's `storage.allowedRoots`; `s3` stores use an S3-compatible bucket. Repositories choose their blob store at creation.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_cleanup_policy": {
+          "block": {
+            "attributes": {
+              "criteria": {
+                "description": "What to delete. At least one criterion is required; all set criteria must match.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "keep_latest": {
+                      "description": "Always keep this many newest versions of each component.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "last_downloaded_older_than_days": {
+                      "description": "Components last downloaded more than this many days ago (never-downloaded components count from their publish date).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "name_regex": {
+                      "description": "Go regular expression the component name must match.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "prerelease_only": {
+                      "description": "Only versions with a pre-release part (`1.2.0-rc.1`, `1.0.0.dev3`).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "bool"
+                    },
+                    "published_older_than_days": {
+                      "description": "Components published more than this many days ago.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "untagged_older_than_days": {
+                      "description": "Docker only: delete untagged manifests (and unreferenced layers) older than this many days.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "version_regex": {
+                      "description": "Go regular expression the version must match.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "required": true
+              },
+              "description": {
+                "computed": true,
+                "description": "Free-form description.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "format": {
+                "description": "Restrict the policy to repositories of one format (`raw`, `pypi`, `npm`, `docker`, `apt`, `yum`, `helm`). Unset: any format.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "name": {
+                "description": "Policy name. Changing it forces a new policy.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "repositories": {
+                "computed": true,
+                "description": "Repositories that currently use the policy (informational). It changes when repositories are configured and is refreshed on every read; it never causes a diff.",
+                "description_kind": "markdown",
+                "type": [
+                  "list",
+                  "string"
+                ]
+              }
+            },
+            "description": "A cleanup policy deletes components matching **all** of its set criteria from the repositories that list it in `cleanup_policies`. Use the server's preview endpoint (or the UI) for a dry run before attaching a policy.\n\nA policy cannot be deleted while repositories use it; when repositories reference the policy resource, Terraform updates them first.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_gitlab_trust_policy": {
+          "block": {
+            "attributes": {
+              "conditions": {
+                "description": "`id_token` claim → glob pattern; all must match. Common claims: `project_path`, `namespace_path`, `ref`, `ref_type`, `ref_protected`, `environment`, `pipeline_source`. `*` matches within a path segment, `**` across segments and `a|b` either alternative, e.g. `{ project_path = \"platform/**\", ref_protected = \"true\" }`.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": [
+                  "map",
+                  "string"
+                ]
+              },
+              "description": {
+                "computed": true,
+                "description": "Free-form description.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "gitlab": {
+                "description": "Name of a trusted GitLab instance from the server's `auth.gitlab` configuration (listed in `GET /api/v1/system/info` as `gitlabInstances`).",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "name": {
+                "description": "Policy name, used as the role binding subject. Changing it forces a new policy.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              }
+            },
+            "description": "A GitLab trust policy lets GitLab CI/CD jobs authenticate with their `id_token` (no stored secrets). A job is matched to the policy when its token was issued by the named GitLab instance and every condition matches; bind roles to the policy with `entrepot_role_binding` (`subject_type = \"gitlab_policy\"`). Deleting a policy also deletes the role bindings that reference it.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_repository": {
+          "block": {
+            "attributes": {
+              "anonymous_read": {
+                "computed": true,
+                "description": "Allow unauthenticated reads.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "bool"
+              },
+              "blob_store": {
+                "description": "Blob store for the repository's content. Changing it forces a new repository (content is not migrated).",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "cleanup_policies": {
+                "description": "Names of `entrepot_cleanup_policy`s applied to the repository.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": [
+                  "list",
+                  "string"
+                ]
+              },
+              "description": {
+                "computed": true,
+                "description_kind": "plain",
+                "optional": true,
+                "type": "string"
+              },
+              "docker": {
+                "description": "Docker repositories only. Requires Entrepot 1.3.1 or later.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "host": {
+                      "description": "Hostname on which the registry API is this repository, e.g. `hub.entrepot.example.com`: images become `host/image` instead of `entrepot-host/repository/image`, and a Docker Hub proxy can be Docker Engine's `registry-mirrors` entry. Point DNS and TLS for it at Entrepot. Unique across repositories, and not the server's own host. The path form keeps working.",
+                      "description_kind": "markdown",
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "format": {
+                "description": "One of `raw`, `pypi`, `npm`, `docker`, `apt`, `yum`, `helm`. Changing it forces a new repository.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "group": {
+                "description": "Required for `kind = \"group\"`.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "members": {
+                      "description": "Member repositories, searched in order.",
+                      "description_kind": "markdown",
+                      "required": true,
+                      "type": [
+                        "list",
+                        "string"
+                      ]
+                    },
+                    "prefer_hosted": {
+                      "computed": true,
+                      "description": "npm/PyPI/Helm: never serve a package name from proxy members when a hosted member has it (dependency-confusion protection). Server default: true.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "bool"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "hosted": {
+                "computed": true,
+                "description": "Settings for `kind = \"hosted\"`.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "allow_redeploy": {
+                      "computed": true,
+                      "description": "Allow overwriting existing versions (for Docker: moving tags). Server default: false, true for Docker.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "bool"
+                    },
+                    "apt": {
+                      "description": "Apt distributions to publish.",
+                      "description_kind": "markdown",
+                      "nested_type": {
+                        "attributes": {
+                          "distributions": {
+                            "description_kind": "plain",
+                            "nested_type": {
+                              "attributes": {
+                                "architectures": {
+                                  "computed": true,
+                                  "description": "Architectures, e.g. `amd64`, `arm64`, `all`.",
+                                  "description_kind": "markdown",
+                                  "optional": true,
+                                  "type": [
+                                    "list",
+                                    "string"
+                                  ]
+                                },
+                                "components": {
+                                  "computed": true,
+                                  "description": "Components (default `main`).",
+                                  "description_kind": "markdown",
+                                  "optional": true,
+                                  "type": [
+                                    "list",
+                                    "string"
+                                  ]
+                                },
+                                "label": {
+                                  "description_kind": "plain",
+                                  "optional": true,
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "description": "e.g. `stable`, `bookworm`.",
+                                  "description_kind": "markdown",
+                                  "required": true,
+                                  "type": "string"
+                                },
+                                "origin": {
+                                  "description_kind": "plain",
+                                  "optional": true,
+                                  "type": "string"
+                                }
+                              },
+                              "nesting_mode": "list"
+                            },
+                            "optional": true
+                          }
+                        },
+                        "nesting_mode": "single"
+                      },
+                      "optional": true
+                    },
+                    "yum": {
+                      "description": "Yum repodata settings.",
+                      "description_kind": "markdown",
+                      "nested_type": {
+                        "attributes": {
+                          "repodata_depth": {
+                            "computed": true,
+                            "description": "Directory depth at which repodata is generated (0 = root).",
+                            "description_kind": "markdown",
+                            "optional": true,
+                            "type": "number"
+                          }
+                        },
+                        "nesting_mode": "single"
+                      },
+                      "optional": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "kind": {
+                "description": "`hosted`, `proxy` or `group`. Changing it forces a new repository.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "name": {
+                "description": "Repository name (part of client URLs). Changing it forces a new repository.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "online": {
+                "computed": true,
+                "description": "Offline proxies serve only cached content.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "bool"
+              },
+              "proxy": {
+                "description": "Required for `kind = \"proxy\"`.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "content_ttl_seconds": {
+                      "description": "Cache time for artifacts (default: never expire).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "metadata_ttl_seconds": {
+                      "description": "Cache time for indexes/metadata (server default 3600).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "negative_cache_ttl_seconds": {
+                      "description": "Cache time for upstream 404s (server default 300, -1 disables).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "password": {
+                      "description": "Write-only: never returned by the API, so changes made outside Terraform are not detected.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "sensitive": true,
+                      "type": "string"
+                    },
+                    "remote_url": {
+                      "description": "Upstream URL, e.g. `https://registry.npmjs.org`.",
+                      "description_kind": "markdown",
+                      "required": true,
+                      "type": "string"
+                    },
+                    "routing_rule": {
+                      "description": "Name of an `entrepot_routing_rule` restricting what is fetched upstream.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "username": {
+                      "description_kind": "plain",
+                      "optional": true,
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "scan": {
+                "description": "Vulnerability scanning policy.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "block_on_error": {
+                      "computed": true,
+                      "description": "Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "bool"
+                    },
+                    "block_until_scanned": {
+                      "computed": true,
+                      "description": "Quarantine mode: block downloads of components that have not been scanned yet. Server default: false.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "bool"
+                    },
+                    "distro": {
+                      "description": "Apt/Yum: distribution for vulnerability matching, e.g. `debian-12`, `rocky-9`.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "hold_seconds": {
+                      "computed": true,
+                      "description": "Quarantine mode with `block_until_scanned`: keep a download of content that is still being scanned open for up to this many seconds, waiting for the verdict, instead of refusing it at once. When the hold runs out the client gets `503` with `Retry-After`. Server default: 0 (no hold). Requires Entrepot 1.2.0 or later.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "mode": {
+                      "computed": true,
+                      "description": "`off`, `warn` (record findings) or `quarantine` (block downloads). Server default: warn.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "on_proxy_fetch": {
+                      "computed": true,
+                      "description_kind": "plain",
+                      "optional": true,
+                      "type": "bool"
+                    },
+                    "on_upload": {
+                      "computed": true,
+                      "description_kind": "plain",
+                      "optional": true,
+                      "type": "bool"
+                    },
+                    "scanners": {
+                      "computed": true,
+                      "description": "Names of `entrepot_scanner`s to run.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": [
+                        "list",
+                        "string"
+                      ]
+                    },
+                    "severity_threshold": {
+                      "computed": true,
+                      "description": "Lowest severity that quarantines. Server default: high.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "url": {
+                "computed": true,
+                "description": "URL to configure package clients with.",
+                "description_kind": "markdown",
+                "type": "string"
+              }
+            },
+            "description": "A repository: `hosted` (you publish to it), `proxy` (pull-through cache of an upstream) or `group` (an ordered union of repositories of the same format).",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_repository_signing_key": {
+          "block": {
+            "attributes": {
+              "algorithm": {
+                "computed": true,
+                "description": "Key algorithm, e.g. `rsa4096` or `ed25519`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "created_at": {
+                "computed": true,
+                "description": "When the active key was imported or generated (RFC 3339).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "fingerprint": {
+                "computed": true,
+                "description": "Fingerprint (upper-case hex) of the repository's active key.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `repository`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "passphrase": {
+                "description": "Passphrase of a protected private key. The server stores the key decrypted (sealed with its secrets key), so changing only the passphrase makes no API call.",
+                "description_kind": "markdown",
+                "optional": true,
+                "sensitive": true,
+                "type": "string"
+              },
+              "private_key": {
+                "description": "ASCII-armored OpenPGP private key (`gpg --armor --export-secret-keys \u003cid\u003e`) containing exactly one key with a usable signing (sub)key. Write-only: changes on the server are detected through `fingerprint`. Null after import until the next apply records it.",
+                "description_kind": "markdown",
+                "required": true,
+                "sensitive": true,
+                "type": "string"
+              },
+              "public_key": {
+                "computed": true,
+                "description": "ASCII-armored public key to install on clients.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "repository": {
+                "description": "Name of a hosted `apt` or `yum` repository. Changing it forces a new resource.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "url": {
+                "computed": true,
+                "description": "URL from which clients download the public key.",
+                "description_kind": "markdown",
+                "type": "string"
+              }
+            },
+            "description": "Imports your own OpenPGP private key as the signing key of a hosted `apt` or `yum` repository (by default the server generates one on first use). The repository metadata is re-signed with the imported key.\n\n**Drift:** the private key is write-only. The provider computes the key's fingerprint locally and compares it with the server's active key on every refresh; if the key was rotated or replaced outside Terraform, the plan shows a `fingerprint` change and applying it imports the configured key again.\n\n**Destroy** rotates the key: the server replaces the imported key with a freshly generated one (a repository always has a signing key), so clients must fetch the new public key.\n\nThe private key (and passphrase) are stored in the Terraform state; protect it accordingly.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_role": {
+          "block": {
+            "attributes": {
+              "actions": {
+                "description": "Actions the role grants: any of `read`, `write` (upload/overwrite), `delete` and `admin` (manage the repository; on repository pattern `*` it grants system administration).",
+                "description_kind": "markdown",
+                "required": true,
+                "type": [
+                  "set",
+                  "string"
+                ]
+              },
+              "description": {
+                "computed": true,
+                "description": "Free-form description.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "name": {
+                "description": "Role name. Must not be a built-in role name. Changing it forces a new role.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              }
+            },
+            "description": "A custom role: a named set of actions that `entrepot_role_binding` grants to users, groups, GitLab trust policies or all authenticated principals on matching repositories.\n\nThe built-in roles (`viewer`, `developer`, `maintainer`, `admin`) are read-only and cannot be managed with this resource; reference them by name in role bindings (or read them with the `entrepot_role` data source).",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_role_binding": {
+          "block": {
+            "attributes": {
+              "created_at": {
+                "computed": true,
+                "description": "Creation time (RFC 3339).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Server-assigned binding ID (used for import).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "repository_pattern": {
+                "computed": true,
+                "description": "Glob over repository names (default `*`, all repositories). A role with `admin` on `*` grants system administration. Changing it forces a new binding.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "role": {
+                "description": "Role name: a built-in role (`viewer`, `developer`, `maintainer`, `admin`) or an `entrepot_role`. Changing it forces a new binding.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "subject": {
+                "description": "Username (`sa:\u003cname\u003e` for service accounts), group name or trust policy name. Required unless `subject_type = \"authenticated\"`, where it must be omitted. Changing it forces a new binding.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "subject_type": {
+                "description": "`user`, `group` (OIDC group), `gitlab_policy` (an `entrepot_gitlab_trust_policy`) or `authenticated` (anyone who is signed in). Changing it forces a new binding.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              }
+            },
+            "description": "Grants a role to a subject on the repositories matching a pattern. Bindings are immutable: changing any attribute replaces the binding.\n\nSubjects are users (OIDC usernames, or `sa:\u003cname\u003e` for service accounts — use `entrepot_service_account.\u003cx\u003e.username`), OIDC groups, GitLab trust policies, or every authenticated principal.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_routing_rule": {
+          "block": {
+            "attributes": {
+              "description": {
+                "computed": true,
+                "description": "Free-form description.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "matchers": {
+                "description": "Go regular expressions over the package / image name or request path, e.g. `^@acme/` or `^acme-`. The first matching expression decides.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": [
+                  "list",
+                  "string"
+                ]
+              },
+              "mode": {
+                "description": "`allow`: only requests matching a matcher go upstream; `block`: matching requests never go upstream.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "name": {
+                "description": "Rule name. Changing it forces a new rule.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "repositories": {
+                "computed": true,
+                "description": "Proxy repositories that currently use the rule (informational). It changes when repositories are configured and is refreshed on every read; it never causes a diff.",
+                "description_kind": "markdown",
+                "type": [
+                  "list",
+                  "string"
+                ]
+              }
+            },
+            "description": "A routing rule limits which requests a proxy repository forwards upstream (set it with `proxy.routing_rule` on an `entrepot_repository`). Use it to stop internal package names from ever being fetched from a public registry (dependency confusion), or to allow only an approved set.\n\nA rule cannot be deleted while proxy repositories use it; when repositories reference the rule resource, Terraform updates them first.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_scanner": {
+          "block": {
+            "attributes": {
+              "enabled": {
+                "computed": true,
+                "description": "Disabled scanners are skipped. Default `true`.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "bool"
+              },
+              "grype": {
+                "description": "Settings for `type = \"grype\"`. May be omitted to use the defaults.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "binary": {
+                      "description": "Path to the `grype` CLI (server default `grype`).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "extra_args": {
+                      "description": "Extra command-line arguments passed to the scanner.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": [
+                        "list",
+                        "string"
+                      ]
+                    },
+                    "timeout_seconds": {
+                      "description": "Scan timeout in seconds.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "metadefender": {
+                "description": "Settings for `type = \"metadefender\"` (required for that type): an OPSWAT MetaDefender Core server (REST API v5). Requires Entrepot 1.2.0 or later.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "api_key": {
+                      "description": "API key, sent in the `apikey` header. Write-only: never returned by the API, so changes made outside Terraform are not detected. Removing it from the configuration keeps the value stored on the server. The stored key is dropped when `url` changes.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "sensitive": true,
+                      "type": "string"
+                    },
+                    "ca_certificate": {
+                      "description": "PEM certificates to trust for `url`, when it uses an internal CA.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "concurrency": {
+                      "description": "Files of a component analysed at once (server default 4, at most 32).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "hash_lookup": {
+                      "description": "Reuse earlier analyses of the same content by the same rule, matched by sha256 (server default `true`).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "bool"
+                    },
+                    "max_result_age_hours": {
+                      "description": "Earlier analyses older than this are not reused (server default 24).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "rule": {
+                      "description": "Workflow rule to process files with (server default rule when unset).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "timeout_seconds": {
+                      "description": "Time allowed to analyse all files of a component, in seconds (server default 600).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "url": {
+                      "description": "MetaDefender Core REST API, e.g. `https://metadefender.example.com:8008`.",
+                      "description_kind": "markdown",
+                      "required": true,
+                      "type": "string"
+                    },
+                    "web_url": {
+                      "description": "Link from findings to the result in the MetaDefender console; `{dataId}` is replaced, e.g. `https://metadefender.example.com:8008/#/public/process/dataId/{dataId}`.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "name": {
+                "description": "Scanner name. Changing it forces a new scanner.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "rescan_interval_hours": {
+                "computed": true,
+                "description": "Re-scan components periodically, every this many hours (`0`, the default, never re-scans).",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "number"
+              },
+              "trivy": {
+                "description": "Settings for `type = \"trivy\"`. May be omitted to use the defaults.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "binary": {
+                      "description": "Path to the `trivy` CLI (server default `trivy`).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "extra_args": {
+                      "description": "Extra command-line arguments passed to the scanner.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": [
+                        "list",
+                        "string"
+                      ]
+                    },
+                    "server_token": {
+                      "description": "Token for the Trivy server. Write-only: never returned by the API, so changes made outside Terraform are not detected. Removing it from the configuration keeps the value stored on the server. The stored token is dropped when `server_url` changes.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "sensitive": true,
+                      "type": "string"
+                    },
+                    "server_url": {
+                      "description": "Trivy server for client/server mode, e.g. `http://trivy:4954` (recommended: keeps one vulnerability DB).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "timeout_seconds": {
+                      "description": "Scan timeout in seconds.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
+              "type": {
+                "description": "`trivy`, `grype`, `webhook` or `metadefender`. Changing it forces a new scanner.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "webhook": {
+                "description": "Settings for `type = \"webhook\"` (required for that type).",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "secret": {
+                      "description": "HMAC-SHA256 key for the `X-Entrepot-Signature` header. Write-only: never returned by the API, so changes made outside Terraform are not detected. Removing it from the configuration keeps the value stored on the server.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "sensitive": true,
+                      "type": "string"
+                    },
+                    "timeout_seconds": {
+                      "description": "Time allowed for the callback in seconds (server default 900).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "url": {
+                      "description": "Endpoint that receives scan requests (http or https).",
+                      "description_kind": "markdown",
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              }
+            },
+            "description": "A vulnerability scanner that repositories can use through their `scan.scanners` setting. `trivy` and `grype` run the CLI on the Entrepot server (Trivy optionally in client/server mode); `webhook` delegates scans to an external service that calls back with results; `metadefender` sends the files of each package (and the layers of Docker images) to OPSWAT MetaDefender Core for malware analysis (Entrepot 1.2.0 or later).\n\nA scanner cannot be deleted while a repository uses it: remove it from the repositories' `scan.scanners` first (Terraform does this in the right order when the repository references the scanner resource).",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_service_account": {
+          "block": {
+            "attributes": {
+              "description": {
+                "computed": true,
+                "description": "Free-form description (the account's display name). The API cannot update service accounts, so changing it forces a new service account (and new tokens).",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Same as `name`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "name": {
+                "description": "Service account name (without the `sa:` prefix). Changing it forces a new service account.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "user_id": {
+                "computed": true,
+                "description": "Server-assigned user ID.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "username": {
+                "computed": true,
+                "description": "Username to use as a role binding subject: `sa:\u003cname\u003e`.",
+                "description_kind": "markdown",
+                "type": "string"
+              }
+            },
+            "description": "A service account: a non-human principal for automation. It authenticates with `entrepot_service_account_token` tokens and is granted access with `entrepot_role_binding` (`subject_type = \"user\"`, `subject = entrepot_service_account.\u003cx\u003e.username`). Deleting a service account revokes its tokens.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_service_account_token": {
+          "block": {
+            "attributes": {
+              "created_at": {
+                "computed": true,
+                "description": "Creation time (RFC 3339).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "expires_at": {
+                "computed": true,
+                "description": "Expiry time (RFC 3339); null for no expiry.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "expires_in_days": {
+                "description": "Lifetime in days; omit for a token that never expires. Only used at creation (not returned by the API, so null after import; setting it on an imported token just records the value). Changing it forces a new token. The token is not renewed automatically when it expires: replace it.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "number"
+              },
+              "hint": {
+                "computed": true,
+                "description": "Non-secret abbreviation of the token, e.g. `ent_AbCd…wXyZ`.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Server-assigned token ID.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "name": {
+                "description": "Token name (shown in the UI and audit log). Changing it forces a new token.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              },
+              "scopes": {
+                "computed": true,
+                "description": "Restrict the token to these actions (`read`, `write`, `delete`, `admin`) on top of the service account's role bindings. Omit for an unrestricted token (the attribute is then empty), unless the provider itself authenticates with a scoped token, in which case the server copies its scopes. Changing it forces a new token.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": [
+                  "set",
+                  "string"
+                ]
+              },
+              "secret": {
+                "computed": true,
+                "description": "The token value, for `Authorization: Bearer` or as a package-client password. Only known when Terraform created the token (null after import).",
+                "description_kind": "markdown",
+                "sensitive": true,
+                "type": "string"
+              },
+              "service_account": {
+                "description": "Name of the service account (without the `sa:` prefix), e.g. `entrepot_service_account.ci.name`. Changing it forces a new token.",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              }
+            },
+            "description": "An API token (`ent_…`) for a service account. Tokens cannot be changed: changing any attribute revokes the token and issues a new one.\n\nThe token value (`secret`) is returned by the server only when the token is created and is stored in the Terraform state — protect the state accordingly. After `terraform import` the secret is unknown (null); replace the token (e.g. with `-replace`) to obtain a new secret.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        },
+        "entrepot_waiver": {
+          "block": {
+            "attributes": {
+              "component_pattern": {
+                "computed": true,
+                "description": "Glob over `name` or `name@version` of components, e.g. `lodash@4.17.*`. Default `*`.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "created_at": {
+                "computed": true,
+                "description": "Creation time (RFC 3339, UTC).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "created_by": {
+                "computed": true,
+                "description": "Principal that created the waiver.",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "expires_at": {
+                "description": "When the waiver stops applying, as an RFC 3339 timestamp (e.g. `2026-12-31T23:59:59Z`). Unset: never expires.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "id": {
+                "computed": true,
+                "description": "Server-assigned waiver ID (used for import).",
+                "description_kind": "markdown",
+                "type": "string"
+              },
+              "reason": {
+                "computed": true,
+                "description": "Why the finding is accepted (shown in the UI and audit log).",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "repository_pattern": {
+                "computed": true,
+                "description": "Glob over repository names. Default `*`.",
+                "description_kind": "markdown",
+                "optional": true,
+                "type": "string"
+              },
+              "vuln_id": {
+                "description": "Vulnerability ID, e.g. `CVE-2024-3094` or `GHSA-…`, or `*` for any vulnerability (then a repository or component pattern is required).",
+                "description_kind": "markdown",
+                "required": true,
+                "type": "string"
+              }
+            },
+            "description": "A vulnerability waiver: findings matching it are ignored when deciding whether to quarantine a component. Repositories and components are matched with globs. Expired waivers stay defined (and in state) but no longer apply.",
+            "description_kind": "markdown"
+          },
+          "version": 0
+        }
+      }
+    }
+  }
+}

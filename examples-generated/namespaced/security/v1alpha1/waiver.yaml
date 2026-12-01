@@ -1,0 +1,15 @@
+apiVersion: security.m.entrepotproj.io/v1alpha1
+kind: Waiver
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/waiver
+  labels:
+    testing.upbound.io/example-name: xz
+  name: xz
+  namespace: default
+spec:
+  forProvider:
+    componentPattern: xz-utils@5.6.*
+    expiresAt: "2026-12-31T23:59:59Z"
+    reason: Not shipped in production images; tracked in SEC-123
+    vulnId: CVE-2024-3094

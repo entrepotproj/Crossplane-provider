@@ -1,0 +1,13 @@
+# Used by cluster-scoped managed resources (*.entrepotproj.io), whose
+# providerConfigRef defaults to "default".
+apiVersion: entrepotproj.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      name: entrepot-creds
+      namespace: crossplane-system
+      key: credentials

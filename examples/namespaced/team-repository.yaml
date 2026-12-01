@@ -1,0 +1,59 @@
+# A team's PyPI repository and a token for its pipelines, managed from the
+# team's namespace (Crossplane v2 namespaced resources). The token is written
+# to the secret team-a/pypi-team-a-token (key "token").
+apiVersion: repository.m.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  name: pypi-team-a
+  namespace: team-a
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    format: pypi
+    kind: hosted
+    blobStore: default
+---
+apiVersion: iam.m.entrepotproj.io/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: team-a-ci
+  namespace: team-a
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    description: Team A pipelines
+---
+apiVersion: iam.m.entrepotproj.io/v1alpha1
+kind: RoleBinding
+metadata:
+  name: team-a-ci-pypi
+  namespace: team-a
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    role: developer
+    subjectType: user
+    subject: sa:team-a-ci
+    repositoryPattern: pypi-team-a
+---
+apiVersion: iam.m.entrepotproj.io/v1alpha1
+kind: ServiceAccountToken
+metadata:
+  name: team-a-ci
+  namespace: team-a
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+  forProvider:
+    name: ci
+    serviceAccountRef:
+      name: team-a-ci
+  writeConnectionSecretToRef:
+    name: pypi-team-a-token

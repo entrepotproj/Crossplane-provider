@@ -1,0 +1,17 @@
+apiVersion: iam.m.entrepotproj.io/v1alpha1
+kind: RoleBinding
+metadata:
+  annotations:
+    meta.upbound.io/example-id: iam/v1alpha1/rolebinding
+  labels:
+    testing.upbound.io/example-name: ci_npm
+  name: ci-npm
+  namespace: default
+spec:
+  forProvider:
+    repositoryPattern: npm-*
+    roleSelector:
+      matchLabels:
+        testing.upbound.io/example-name: publisher
+    subject: ${entrepot_service_account.ci.username}
+    subjectType: user

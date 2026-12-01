@@ -1,0 +1,13 @@
+# Alternatively, one ClusterProviderConfig for namespaced resources in every
+# namespace, with the secret in crossplane-system.
+apiVersion: m.entrepotproj.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: default
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      name: entrepot-creds
+      namespace: crossplane-system
+      key: credentials

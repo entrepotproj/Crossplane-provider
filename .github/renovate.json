@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Weekly dependency updates. Go modules and the base images ship in the provider: fix(deps), a patch release. CI-only updates are ci(deps), which release nothing. A Terraform provider update also needs `make generate`; CI fails until the generated code is committed.",
+  "extends": ["config:recommended", ":semanticCommits", "schedule:weekly"],
+  "postUpdateOptions": ["gomodTidy"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "semantic-release and its plugins, pinned in the release workflow",
+      "managerFilePatterns": ["/^\\.github/workflows/release\\.ya?ml$/"],
+      "matchStrings": ["-p (?<depName>(?:@[a-z0-9-]+/)?[a-z0-9-]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Updates ship in the provider: fix(deps), a patch release.",
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "description": "Actions and release tooling only affect CI: ci(deps), no release.",
+      "matchFileNames": [".github/workflows/**"],
+      "semanticCommitType": "ci"
+    },
+    {
+      "description": "Kubernetes and Crossplane libraries move together with Upjet; group them.",
+      "matchPackageNames": ["k8s.io/**", "sigs.k8s.io/**", "github.com/crossplane/**"],
+      "groupName": "Crossplane and Kubernetes libraries"
+    }
+  ]
+}

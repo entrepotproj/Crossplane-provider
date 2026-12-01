@@ -1,0 +1,7 @@
+# Install the provider (Crossplane v2 or later).
+apiVersion: pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: provider-entrepot
+spec:
+  package: ghcr.io/entrepotproj/provider-entrepot:v0.1.0

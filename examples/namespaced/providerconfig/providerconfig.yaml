@@ -1,0 +1,13 @@
+# A ProviderConfig for the managed resources in namespace team-a. It reads the
+# secret from the same namespace.
+apiVersion: m.entrepotproj.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+  namespace: team-a
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      name: entrepot-creds
+      key: credentials

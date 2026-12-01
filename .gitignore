@@ -1,0 +1,5 @@
+/.work/
+/bin/
+*.xpkg
+/examples/cluster/providerconfig/secret.yaml
+/examples/namespaced/providerconfig/secret.yaml

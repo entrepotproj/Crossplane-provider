@@ -1,0 +1,38 @@
+apiVersion: repository.entrepotproj.io/v1alpha1
+kind: RoutingRule
+metadata:
+  annotations:
+    meta.upbound.io/example-id: repository/v1alpha1/routingrule
+  labels:
+    testing.upbound.io/example-name: no_internal_upstream
+  name: no-internal-upstream
+spec:
+  forProvider:
+    description: Internal scopes are only served from hosted repositories
+    matchers:
+    - ^@acme/
+    - ^acme-
+    mode: block
+
+---
+
+apiVersion: repository.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  annotations:
+    meta.upbound.io/example-id: repository/v1alpha1/routingrule
+  labels:
+    testing.upbound.io/example-name: npmjs
+  name: npmjs
+spec:
+  forProvider:
+    blobStoreSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    format: npm
+    kind: proxy
+    proxy:
+      remoteUrl: https://registry.npmjs.org
+      routingRuleSelector:
+        matchLabels:
+          testing.upbound.io/example-name: no_internal_upstream
