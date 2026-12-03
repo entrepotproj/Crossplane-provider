@@ -40,8 +40,10 @@ spec:
           mode); webhook delegates scans to an external service that calls back with
           results; metadefender sends the files of each package (and the layers of
           Docker images) to OPSWAT MetaDefender Core for malware analysis (Entrepot
-          1.2.0 or later). A scanner cannot be deleted while a repository uses it:
-          remove it from the repositories'' scan.'
+          1.2.0 or later); clamav sends them to ClamAV through a clamav-rest service,
+          each file and Docker layer on its own (Entrepot 1.5.0 or later). A scanner
+          cannot be deleted while a repository uses it: remove it from the repositories''
+          scan.'
         properties:
           apiVersion:
             description: |-
@@ -79,6 +81,37 @@ spec:
                 type: string
               forProvider:
                 properties:
+                  clamav:
+                    description: rest service. Every file of a component, and every
+                      layer of a Docker image, is scanned on its own. Requires Entrepot
+                      1.5.0 or later. (see below for nested schema)
+                    properties:
+                      caCertificate:
+                        description: |-
+                          (String) PEM certificates to trust for an https url, when it uses an internal CA.
+                          PEM certificates to trust for an `https` `url`, when it uses an internal CA.
+                        type: string
+                      concurrency:
+                        description: |-
+                          (Number) Files of a component scanned at once (server default 2, at most 16).
+                          Files of a component scanned at once (server default 2, at most 16).
+                        type: number
+                      maxFileSizeMb:
+                        description: |-
+                          (Number) Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's MAX_FILE_SIZE (at most 2000 for ClamAV).
+                          Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).
+                        type: number
+                      timeoutSeconds:
+                        description: |-
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
+                          Time allowed to scan all files of a component, in seconds (server default 600).
+                        type: number
+                      url:
+                        description: |-
+                          rest base URL, e.g. http://clamav:9000.
+                          clamav-rest base URL, e.g. `http://clamav:9000`.
+                        type: string
+                    type: object
                   enabled:
                     description: |-
                       (Boolean) Disabled scanners are skipped. Default true.
@@ -102,7 +135,7 @@ spec:
                         type: array
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Scan timeout in seconds.
                         type: number
                     type: object
@@ -132,12 +165,12 @@ spec:
                         type: object
                       caCertificate:
                         description: |-
-                          (String) PEM certificates to trust for url, when it uses an internal CA.
+                          (String) PEM certificates to trust for an https url, when it uses an internal CA.
                           PEM certificates to trust for `url`, when it uses an internal CA.
                         type: string
                       concurrency:
                         description: |-
-                          (Number) Files of a component analysed at once (server default 4, at most 32).
+                          (Number) Files of a component scanned at once (server default 2, at most 16).
                           Files of a component analysed at once (server default 4, at most 32).
                         type: number
                       hashLookup:
@@ -157,12 +190,12 @@ spec:
                         type: string
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Time allowed to analyse all files of a component, in seconds (server default 600).
                         type: number
                       url:
                         description: |-
-                          (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+                          rest base URL, e.g. http://clamav:9000.
                           MetaDefender Core REST API, e.g. `https://metadefender.example.com:8008`.
                         type: string
                       webUrl:
@@ -218,14 +251,14 @@ spec:
                         type: string
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Scan timeout in seconds.
                         type: number
                     type: object
                   type:
                     description: |-
-                      (String) trivy, grype, webhook or metadefender. Changing it forces a new scanner.
-                      `trivy`, `grype`, `webhook` or `metadefender`. Changing it forces a new scanner.
+                      (String) trivy, grype, webhook, metadefender or clamav. Changing it forces a new scanner.
+                      `trivy`, `grype`, `webhook`, `metadefender` or `clamav`. Changing it forces a new scanner.
                     type: string
                   webhook:
                     description: (Attributes) Settings for type = "webhook" . (see
@@ -252,12 +285,12 @@ spec:
                         type: object
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Time allowed for the callback in seconds (server default 900).
                         type: number
                       url:
                         description: |-
-                          (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+                          rest base URL, e.g. http://clamav:9000.
                           Endpoint that receives scan requests (http or https).
                         type: string
                     type: object
@@ -275,6 +308,37 @@ spec:
                   for example because of an external controller is managing them, like an
                   autoscaler.
                 properties:
+                  clamav:
+                    description: rest service. Every file of a component, and every
+                      layer of a Docker image, is scanned on its own. Requires Entrepot
+                      1.5.0 or later. (see below for nested schema)
+                    properties:
+                      caCertificate:
+                        description: |-
+                          (String) PEM certificates to trust for an https url, when it uses an internal CA.
+                          PEM certificates to trust for an `https` `url`, when it uses an internal CA.
+                        type: string
+                      concurrency:
+                        description: |-
+                          (Number) Files of a component scanned at once (server default 2, at most 16).
+                          Files of a component scanned at once (server default 2, at most 16).
+                        type: number
+                      maxFileSizeMb:
+                        description: |-
+                          (Number) Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's MAX_FILE_SIZE (at most 2000 for ClamAV).
+                          Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).
+                        type: number
+                      timeoutSeconds:
+                        description: |-
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
+                          Time allowed to scan all files of a component, in seconds (server default 600).
+                        type: number
+                      url:
+                        description: |-
+                          rest base URL, e.g. http://clamav:9000.
+                          clamav-rest base URL, e.g. `http://clamav:9000`.
+                        type: string
+                    type: object
                   enabled:
                     description: |-
                       (Boolean) Disabled scanners are skipped. Default true.
@@ -298,7 +362,7 @@ spec:
                         type: array
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Scan timeout in seconds.
                         type: number
                     type: object
@@ -328,12 +392,12 @@ spec:
                         type: object
                       caCertificate:
                         description: |-
-                          (String) PEM certificates to trust for url, when it uses an internal CA.
+                          (String) PEM certificates to trust for an https url, when it uses an internal CA.
                           PEM certificates to trust for `url`, when it uses an internal CA.
                         type: string
                       concurrency:
                         description: |-
-                          (Number) Files of a component analysed at once (server default 4, at most 32).
+                          (Number) Files of a component scanned at once (server default 2, at most 16).
                           Files of a component analysed at once (server default 4, at most 32).
                         type: number
                       hashLookup:
@@ -353,12 +417,12 @@ spec:
                         type: string
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Time allowed to analyse all files of a component, in seconds (server default 600).
                         type: number
                       url:
                         description: |-
-                          (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+                          rest base URL, e.g. http://clamav:9000.
                           MetaDefender Core REST API, e.g. `https://metadefender.example.com:8008`.
                         type: string
                       webUrl:
@@ -414,14 +478,14 @@ spec:
                         type: string
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Scan timeout in seconds.
                         type: number
                     type: object
                   type:
                     description: |-
-                      (String) trivy, grype, webhook or metadefender. Changing it forces a new scanner.
-                      `trivy`, `grype`, `webhook` or `metadefender`. Changing it forces a new scanner.
+                      (String) trivy, grype, webhook, metadefender or clamav. Changing it forces a new scanner.
+                      `trivy`, `grype`, `webhook`, `metadefender` or `clamav`. Changing it forces a new scanner.
                     type: string
                   webhook:
                     description: (Attributes) Settings for type = "webhook" . (see
@@ -448,12 +512,12 @@ spec:
                         type: object
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Time allowed for the callback in seconds (server default 900).
                         type: number
                       url:
                         description: |-
-                          (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+                          rest base URL, e.g. http://clamav:9000.
                           Endpoint that receives scan requests (http or https).
                         type: string
                     type: object
@@ -554,6 +618,37 @@ spec:
             properties:
               atProvider:
                 properties:
+                  clamav:
+                    description: rest service. Every file of a component, and every
+                      layer of a Docker image, is scanned on its own. Requires Entrepot
+                      1.5.0 or later. (see below for nested schema)
+                    properties:
+                      caCertificate:
+                        description: |-
+                          (String) PEM certificates to trust for an https url, when it uses an internal CA.
+                          PEM certificates to trust for an `https` `url`, when it uses an internal CA.
+                        type: string
+                      concurrency:
+                        description: |-
+                          (Number) Files of a component scanned at once (server default 2, at most 16).
+                          Files of a component scanned at once (server default 2, at most 16).
+                        type: number
+                      maxFileSizeMb:
+                        description: |-
+                          (Number) Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's MAX_FILE_SIZE (at most 2000 for ClamAV).
+                          Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).
+                        type: number
+                      timeoutSeconds:
+                        description: |-
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
+                          Time allowed to scan all files of a component, in seconds (server default 600).
+                        type: number
+                      url:
+                        description: |-
+                          rest base URL, e.g. http://clamav:9000.
+                          clamav-rest base URL, e.g. `http://clamav:9000`.
+                        type: string
+                    type: object
                   enabled:
                     description: |-
                       (Boolean) Disabled scanners are skipped. Default true.
@@ -577,7 +672,7 @@ spec:
                         type: array
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Scan timeout in seconds.
                         type: number
                     type: object
@@ -591,12 +686,12 @@ spec:
                     properties:
                       caCertificate:
                         description: |-
-                          (String) PEM certificates to trust for url, when it uses an internal CA.
+                          (String) PEM certificates to trust for an https url, when it uses an internal CA.
                           PEM certificates to trust for `url`, when it uses an internal CA.
                         type: string
                       concurrency:
                         description: |-
-                          (Number) Files of a component analysed at once (server default 4, at most 32).
+                          (Number) Files of a component scanned at once (server default 2, at most 16).
                           Files of a component analysed at once (server default 4, at most 32).
                         type: number
                       hashLookup:
@@ -616,12 +711,12 @@ spec:
                         type: string
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Time allowed to analyse all files of a component, in seconds (server default 600).
                         type: number
                       url:
                         description: |-
-                          (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+                          rest base URL, e.g. http://clamav:9000.
                           MetaDefender Core REST API, e.g. `https://metadefender.example.com:8008`.
                         type: string
                       webUrl:
@@ -658,14 +753,14 @@ spec:
                         type: string
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Scan timeout in seconds.
                         type: number
                     type: object
                   type:
                     description: |-
-                      (String) trivy, grype, webhook or metadefender. Changing it forces a new scanner.
-                      `trivy`, `grype`, `webhook` or `metadefender`. Changing it forces a new scanner.
+                      (String) trivy, grype, webhook, metadefender or clamav. Changing it forces a new scanner.
+                      `trivy`, `grype`, `webhook`, `metadefender` or `clamav`. Changing it forces a new scanner.
                     type: string
                   webhook:
                     description: (Attributes) Settings for type = "webhook" . (see
@@ -673,12 +768,12 @@ spec:
                     properties:
                       timeoutSeconds:
                         description: |-
-                          (Number) Scan timeout in seconds.
+                          (Number) Time allowed to scan all files of a component, in seconds (server default 600).
                           Time allowed for the callback in seconds (server default 900).
                         type: number
                       url:
                         description: |-
-                          (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+                          rest base URL, e.g. http://clamav:9000.
                           Endpoint that receives scan requests (http or https).
                         type: string
                     type: object

@@ -39,6 +39,7 @@ import (
 	apisCluster "github.com/entrepotproj/crossplane-provider/apis/cluster"
 	iamv1alpha1 "github.com/entrepotproj/crossplane-provider/apis/cluster/iam/v1alpha1"
 	repov1alpha1 "github.com/entrepotproj/crossplane-provider/apis/cluster/repository/v1alpha1"
+	securityv1alpha1 "github.com/entrepotproj/crossplane-provider/apis/cluster/security/v1alpha1"
 	storagev1alpha1 "github.com/entrepotproj/crossplane-provider/apis/cluster/storage/v1alpha1"
 	clusterv1beta1 "github.com/entrepotproj/crossplane-provider/apis/cluster/v1beta1"
 	apisNamespaced "github.com/entrepotproj/crossplane-provider/apis/namespaced"
@@ -384,4 +385,40 @@ type testWriter struct{ t *testing.T }
 func (w testWriter) Write(p []byte) (int, error) {
 	w.t.Log(strings.TrimRight(string(p), "\n"))
 	return len(p), nil
+}
+
+// A ClamAV scanner (Entrepot 1.5.0): created, updated in place and deleted.
+// The service isn't contacted until a repository scans with it.
+func TestClamAVScanner(t *testing.T) {
+	e := newEnv(t)
+	sc := &securityv1alpha1.Scanner{ObjectMeta: metav1.ObjectMeta{Name: randName("clamav")}}
+	sc.Spec.ForProvider = securityv1alpha1.ScannerParameters{Type: ptr.To("clamav"), RescanIntervalHours: ptr.To(24.0),
+		Clamav: &securityv1alpha1.ClamavParameters{URL: ptr.To("http://clamav.example.invalid:9000"),
+			Concurrency: ptr.To(4.0), MaxFileSizeMb: ptr.To(2000.0)}}
+	clusterPCRef(sc)
+	e.apply(sc)
+
+	var got struct {
+		Type   string
+		Clamav struct {
+			URL           string
+			Concurrency   int
+			MaxFileSizeMb int
+		}
+	}
+	if code := e.get(e.srv.Token, "/scanners/"+sc.Name, &got); code != http.StatusOK || got.Type != "clamav" ||
+		got.Clamav.URL != "http://clamav.example.invalid:9000" || got.Clamav.Concurrency != 4 || got.Clamav.MaxFileSizeMb != 2000 {
+		t.Fatalf("scanner: %d %+v", code, got)
+	}
+
+	sc.Spec.ForProvider.Clamav.Concurrency = ptr.To(8.0)
+	e.apply(sc)
+	if code := e.get(e.srv.Token, "/scanners/"+sc.Name, &got); code != http.StatusOK || got.Clamav.Concurrency != 8 {
+		t.Fatalf("updated scanner: %d %+v", code, got)
+	}
+
+	e.remove(sc)
+	if code := e.get(e.srv.Token, "/scanners/"+sc.Name, nil); code != http.StatusNotFound {
+		t.Fatalf("scanner after delete: %d", code)
+	}
 }

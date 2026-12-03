@@ -24,6 +24,7 @@ TIMEOUT=${TIMEOUT:-180s}
 manifests=(
   examples/cluster/repositories.yaml
   examples/cluster/ci-access.yaml
+  examples/cluster/scanners.yaml
   examples/namespaced/team-repository.yaml
 )
 files=()
@@ -104,6 +105,7 @@ api /repositories/npm | jq -e '.kind == "group" and .group.members == ["npm-inte
 api /repositories/docker-hub | jq -e '.docker.host == "hub.entrepot.example.com" and .anonymousRead'
 api /repositories/pypi-team-a | jq -e '.format == "pypi"'
 api /service-accounts | jq -e 'map(.username) | index("sa:ci-publisher") and index("sa:team-a-ci")'
+api /scanners/clamav | jq -e '.type == "clamav" and .clamav.maxFileSizeMb == 2000'
 
 step "Tokens are written to connection secrets and authenticate"
 for secret in crossplane-system/ci-publisher-token team-a/pypi-team-a-token; do
@@ -132,6 +134,8 @@ for r in npm npm-internal npmjs docker-hub pypi-team-a; do
   [ "$code" = 404 ] || { echo "repository $r still exists ($code)"; exit 1; }
 done
 api /service-accounts | jq -e 'map(.username) | (index("sa:ci-publisher") or index("sa:team-a-ci")) | not'
+code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$URL/api/v1/scanners/clamav")
+[ "$code" = 404 ] || { echo "scanner clamav still exists ($code)"; exit 1; }
 
 echo
 echo "e2e: passed"

@@ -471,7 +471,7 @@ resources:
               terraform import entrepot_routing_rule.no_internal_upstream no-internal-upstream
     entrepot_scanner:
         subCategory: ""
-        description: 'A vulnerability scanner that repositories can use through their scan.scanners setting. trivy and grype run the CLI on the Entrepot server (Trivy optionally in client/server mode); webhook delegates scans to an external service that calls back with results; metadefender sends the files of each package (and the layers of Docker images) to OPSWAT MetaDefender Core for malware analysis (Entrepot 1.2.0 or later). A scanner cannot be deleted while a repository uses it: remove it from the repositories'' scan.scanners first (Terraform does this in the right order when the repository references the scanner resource).'
+        description: 'A vulnerability scanner that repositories can use through their scan.scanners setting. trivy and grype run the CLI on the Entrepot server (Trivy optionally in client/server mode); webhook delegates scans to an external service that calls back with results; metadefender sends the files of each package (and the layers of Docker images) to OPSWAT MetaDefender Core for malware analysis (Entrepot 1.2.0 or later); clamav sends them to ClamAV through a clamav-rest service, each file and Docker layer on its own (Entrepot 1.5.0 or later). A scanner cannot be deleted while a repository uses it: remove it from the repositories'' scan.scanners first (Terraform does this in the right order when the repository references the scanner resource).'
         name: entrepot_scanner
         title: entrepot_scanner Resource - entrepot
         examples:
@@ -517,16 +517,29 @@ resources:
                   "rescan_interval_hours": 168,
                   "type": "metadefender"
                 }
+            - name: clamav
+              manifest: |-
+                {
+                  "clamav": {
+                    "max_file_size_mb": 2000,
+                    "url": "http://entrepot-clamav.entrepot.svc:9000"
+                  },
+                  "name": "clamav",
+                  "rescan_interval_hours": 24,
+                  "type": "clamav"
+                }
         argumentDocs:
             api_key: '(String, Sensitive) API key, sent in the apikey header. Write-only: never returned by the API, so changes made outside Terraform are not detected. Removing it from the configuration keeps the value stored on the server. The stored key is dropped when url changes.'
             binary: (String) Path to the grype CLI (server default grype).
-            ca_certificate: (String) PEM certificates to trust for url, when it uses an internal CA.
-            concurrency: (Number) Files of a component analysed at once (server default 4, at most 32).
+            ca_certificate: (String) PEM certificates to trust for an https url, when it uses an internal CA.
+            clamav: '(Attributes) Settings for type = "clamav" (required for that type): ClamAV through a clamav-rest service. Every file of a component, and every layer of a Docker image, is scanned on its own. Requires Entrepot 1.5.0 or later. (see below for nested schema)'
+            concurrency: (Number) Files of a component scanned at once (server default 2, at most 16).
             enabled: (Boolean) Disabled scanners are skipped. Default true.
             extra_args: (List of String) Extra command-line arguments passed to the scanner.
             grype: (Attributes) Settings for type = "grype". May be omitted to use the defaults. (see below for nested schema)
             hash_lookup: (Boolean) Reuse earlier analyses of the same content by the same rule, matched by sha256 (server default true).
             id: (String) Same as name.
+            max_file_size_mb: (Number) Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's MAX_FILE_SIZE (at most 2000 for ClamAV).
             max_result_age_hours: (Number) Earlier analyses older than this are not reused (server default 24).
             metadefender: '(Attributes) Settings for type = "metadefender" (required for that type): an OPSWAT MetaDefender Core server (REST API v5). Requires Entrepot 1.2.0 or later. (see below for nested schema)'
             name: (String) Scanner name. Changing it forces a new scanner.
@@ -535,10 +548,10 @@ resources:
             secret: '(String, Sensitive) HMAC-SHA256 key for the X-Entrepot-Signature header. Write-only: never returned by the API, so changes made outside Terraform are not detected. Removing it from the configuration keeps the value stored on the server.'
             server_token: '(String, Sensitive) Token for the Trivy server. Write-only: never returned by the API, so changes made outside Terraform are not detected. Removing it from the configuration keeps the value stored on the server. The stored token is dropped when server_url changes.'
             server_url: '(String) Trivy server for client/server mode, e.g. http://trivy:4954 (recommended: keeps one vulnerability DB).'
-            timeout_seconds: (Number) Scan timeout in seconds.
+            timeout_seconds: (Number) Time allowed to scan all files of a component, in seconds (server default 600).
             trivy: (Attributes) Settings for type = "trivy". May be omitted to use the defaults. (see below for nested schema)
-            type: (String) trivy, grype, webhook or metadefender. Changing it forces a new scanner.
-            url: (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+            type: (String) trivy, grype, webhook, metadefender or clamav. Changing it forces a new scanner.
+            url: (String) clamav-rest base URL, e.g. http://clamav:9000.
             web_url: (String) Link from findings to the result in the MetaDefender console; {dataId} is replaced, e.g. https://metadefender.example.com:8008/#/public/process/dataId/{dataId}.
             webhook: (Attributes) Settings for type = "webhook" (required for that type). (see below for nested schema)
         importStatements:
