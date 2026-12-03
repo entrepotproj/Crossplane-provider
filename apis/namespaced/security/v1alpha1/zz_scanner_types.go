@@ -13,6 +13,80 @@ import (
 	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
+type ClamavInitParameters struct {
+
+	// (String) PEM certificates to trust for an https url, when it uses an internal CA.
+	// PEM certificates to trust for an `https` `url`, when it uses an internal CA.
+	CACertificate *string `json:"caCertificate,omitempty" tf:"ca_certificate,omitempty"`
+
+	// (Number) Files of a component scanned at once (server default 2, at most 16).
+	// Files of a component scanned at once (server default 2, at most 16).
+	Concurrency *float64 `json:"concurrency,omitempty" tf:"concurrency,omitempty"`
+
+	// (Number) Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's MAX_FILE_SIZE (at most 2000 for ClamAV).
+	// Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).
+	MaxFileSizeMb *float64 `json:"maxFileSizeMb,omitempty" tf:"max_file_size_mb,omitempty"`
+
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
+	// Time allowed to scan all files of a component, in seconds (server default 600).
+	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
+
+	// rest base URL, e.g. http://clamav:9000.
+	// clamav-rest base URL, e.g. `http://clamav:9000`.
+	URL *string `json:"url,omitempty" tf:"url,omitempty"`
+}
+
+type ClamavObservation struct {
+
+	// (String) PEM certificates to trust for an https url, when it uses an internal CA.
+	// PEM certificates to trust for an `https` `url`, when it uses an internal CA.
+	CACertificate *string `json:"caCertificate,omitempty" tf:"ca_certificate,omitempty"`
+
+	// (Number) Files of a component scanned at once (server default 2, at most 16).
+	// Files of a component scanned at once (server default 2, at most 16).
+	Concurrency *float64 `json:"concurrency,omitempty" tf:"concurrency,omitempty"`
+
+	// (Number) Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's MAX_FILE_SIZE (at most 2000 for ClamAV).
+	// Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).
+	MaxFileSizeMb *float64 `json:"maxFileSizeMb,omitempty" tf:"max_file_size_mb,omitempty"`
+
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
+	// Time allowed to scan all files of a component, in seconds (server default 600).
+	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
+
+	// rest base URL, e.g. http://clamav:9000.
+	// clamav-rest base URL, e.g. `http://clamav:9000`.
+	URL *string `json:"url,omitempty" tf:"url,omitempty"`
+}
+
+type ClamavParameters struct {
+
+	// (String) PEM certificates to trust for an https url, when it uses an internal CA.
+	// PEM certificates to trust for an `https` `url`, when it uses an internal CA.
+	// +kubebuilder:validation:Optional
+	CACertificate *string `json:"caCertificate,omitempty" tf:"ca_certificate,omitempty"`
+
+	// (Number) Files of a component scanned at once (server default 2, at most 16).
+	// Files of a component scanned at once (server default 2, at most 16).
+	// +kubebuilder:validation:Optional
+	Concurrency *float64 `json:"concurrency,omitempty" tf:"concurrency,omitempty"`
+
+	// (Number) Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's MAX_FILE_SIZE (at most 2000 for ClamAV).
+	// Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).
+	// +kubebuilder:validation:Optional
+	MaxFileSizeMb *float64 `json:"maxFileSizeMb,omitempty" tf:"max_file_size_mb,omitempty"`
+
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
+	// Time allowed to scan all files of a component, in seconds (server default 600).
+	// +kubebuilder:validation:Optional
+	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
+
+	// rest base URL, e.g. http://clamav:9000.
+	// clamav-rest base URL, e.g. `http://clamav:9000`.
+	// +kubebuilder:validation:Optional
+	URL *string `json:"url" tf:"url,omitempty"`
+}
+
 type GrypeInitParameters struct {
 
 	// (String) Path to the grype CLI (server default grype).
@@ -23,7 +97,7 @@ type GrypeInitParameters struct {
 	// Extra command-line arguments passed to the scanner.
 	ExtraArgs []*string `json:"extraArgs,omitempty" tf:"extra_args,omitempty"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Scan timeout in seconds.
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 }
@@ -38,7 +112,7 @@ type GrypeObservation struct {
 	// Extra command-line arguments passed to the scanner.
 	ExtraArgs []*string `json:"extraArgs,omitempty" tf:"extra_args,omitempty"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Scan timeout in seconds.
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 }
@@ -55,7 +129,7 @@ type GrypeParameters struct {
 	// +kubebuilder:validation:Optional
 	ExtraArgs []*string `json:"extraArgs,omitempty" tf:"extra_args,omitempty"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Scan timeout in seconds.
 	// +kubebuilder:validation:Optional
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
@@ -67,11 +141,11 @@ type MetadefenderInitParameters struct {
 	// API key, sent in the `apikey` header. Removing it from the configuration keeps the value stored on the server. The stored key is dropped when `url` changes.
 	APIKeySecretRef *v2.LocalSecretKeySelector `json:"apiKeySecretRef,omitempty" tf:"-"`
 
-	// (String) PEM certificates to trust for url, when it uses an internal CA.
+	// (String) PEM certificates to trust for an https url, when it uses an internal CA.
 	// PEM certificates to trust for `url`, when it uses an internal CA.
 	CACertificate *string `json:"caCertificate,omitempty" tf:"ca_certificate,omitempty"`
 
-	// (Number) Files of a component analysed at once (server default 4, at most 32).
+	// (Number) Files of a component scanned at once (server default 2, at most 16).
 	// Files of a component analysed at once (server default 4, at most 32).
 	Concurrency *float64 `json:"concurrency,omitempty" tf:"concurrency,omitempty"`
 
@@ -87,11 +161,11 @@ type MetadefenderInitParameters struct {
 	// Workflow rule to process files with (server default rule when unset).
 	Rule *string `json:"rule,omitempty" tf:"rule,omitempty"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Time allowed to analyse all files of a component, in seconds (server default 600).
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 
-	// (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+	// rest base URL, e.g. http://clamav:9000.
 	// MetaDefender Core REST API, e.g. `https://metadefender.example.com:8008`.
 	URL *string `json:"url,omitempty" tf:"url,omitempty"`
 
@@ -102,11 +176,11 @@ type MetadefenderInitParameters struct {
 
 type MetadefenderObservation struct {
 
-	// (String) PEM certificates to trust for url, when it uses an internal CA.
+	// (String) PEM certificates to trust for an https url, when it uses an internal CA.
 	// PEM certificates to trust for `url`, when it uses an internal CA.
 	CACertificate *string `json:"caCertificate,omitempty" tf:"ca_certificate,omitempty"`
 
-	// (Number) Files of a component analysed at once (server default 4, at most 32).
+	// (Number) Files of a component scanned at once (server default 2, at most 16).
 	// Files of a component analysed at once (server default 4, at most 32).
 	Concurrency *float64 `json:"concurrency,omitempty" tf:"concurrency,omitempty"`
 
@@ -122,11 +196,11 @@ type MetadefenderObservation struct {
 	// Workflow rule to process files with (server default rule when unset).
 	Rule *string `json:"rule,omitempty" tf:"rule,omitempty"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Time allowed to analyse all files of a component, in seconds (server default 600).
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 
-	// (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+	// rest base URL, e.g. http://clamav:9000.
 	// MetaDefender Core REST API, e.g. `https://metadefender.example.com:8008`.
 	URL *string `json:"url,omitempty" tf:"url,omitempty"`
 
@@ -142,12 +216,12 @@ type MetadefenderParameters struct {
 	// +kubebuilder:validation:Optional
 	APIKeySecretRef *v2.LocalSecretKeySelector `json:"apiKeySecretRef,omitempty" tf:"-"`
 
-	// (String) PEM certificates to trust for url, when it uses an internal CA.
+	// (String) PEM certificates to trust for an https url, when it uses an internal CA.
 	// PEM certificates to trust for `url`, when it uses an internal CA.
 	// +kubebuilder:validation:Optional
 	CACertificate *string `json:"caCertificate,omitempty" tf:"ca_certificate,omitempty"`
 
-	// (Number) Files of a component analysed at once (server default 4, at most 32).
+	// (Number) Files of a component scanned at once (server default 2, at most 16).
 	// Files of a component analysed at once (server default 4, at most 32).
 	// +kubebuilder:validation:Optional
 	Concurrency *float64 `json:"concurrency,omitempty" tf:"concurrency,omitempty"`
@@ -167,12 +241,12 @@ type MetadefenderParameters struct {
 	// +kubebuilder:validation:Optional
 	Rule *string `json:"rule,omitempty" tf:"rule,omitempty"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Time allowed to analyse all files of a component, in seconds (server default 600).
 	// +kubebuilder:validation:Optional
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 
-	// (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+	// rest base URL, e.g. http://clamav:9000.
 	// MetaDefender Core REST API, e.g. `https://metadefender.example.com:8008`.
 	// +kubebuilder:validation:Optional
 	URL *string `json:"url" tf:"url,omitempty"`
@@ -184,6 +258,9 @@ type MetadefenderParameters struct {
 }
 
 type ScannerInitParameters struct {
+
+	// rest service. Every file of a component, and every layer of a Docker image, is scanned on its own. Requires Entrepot 1.5.0 or later. (see below for nested schema)
+	Clamav *ClamavInitParameters `json:"clamav,omitempty" tf:"clamav,omitempty"`
 
 	// (Boolean) Disabled scanners are skipped. Default true.
 	// Disabled scanners are skipped. Default `true`.
@@ -202,8 +279,8 @@ type ScannerInitParameters struct {
 	// (Attributes) Settings for type = "trivy". May be omitted to use the defaults. (see below for nested schema)
 	Trivy *TrivyInitParameters `json:"trivy,omitempty" tf:"trivy,omitempty"`
 
-	// (String) trivy, grype, webhook or metadefender. Changing it forces a new scanner.
-	// `trivy`, `grype`, `webhook` or `metadefender`. Changing it forces a new scanner.
+	// (String) trivy, grype, webhook, metadefender or clamav. Changing it forces a new scanner.
+	// `trivy`, `grype`, `webhook`, `metadefender` or `clamav`. Changing it forces a new scanner.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 
 	// (Attributes) Settings for type = "webhook" . (see below for nested schema)
@@ -211,6 +288,9 @@ type ScannerInitParameters struct {
 }
 
 type ScannerObservation struct {
+
+	// rest service. Every file of a component, and every layer of a Docker image, is scanned on its own. Requires Entrepot 1.5.0 or later. (see below for nested schema)
+	Clamav *ClamavObservation `json:"clamav,omitempty" tf:"clamav,omitempty"`
 
 	// (Boolean) Disabled scanners are skipped. Default true.
 	// Disabled scanners are skipped. Default `true`.
@@ -232,8 +312,8 @@ type ScannerObservation struct {
 	// (Attributes) Settings for type = "trivy". May be omitted to use the defaults. (see below for nested schema)
 	Trivy *TrivyObservation `json:"trivy,omitempty" tf:"trivy,omitempty"`
 
-	// (String) trivy, grype, webhook or metadefender. Changing it forces a new scanner.
-	// `trivy`, `grype`, `webhook` or `metadefender`. Changing it forces a new scanner.
+	// (String) trivy, grype, webhook, metadefender or clamav. Changing it forces a new scanner.
+	// `trivy`, `grype`, `webhook`, `metadefender` or `clamav`. Changing it forces a new scanner.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 
 	// (Attributes) Settings for type = "webhook" . (see below for nested schema)
@@ -241,6 +321,10 @@ type ScannerObservation struct {
 }
 
 type ScannerParameters struct {
+
+	// rest service. Every file of a component, and every layer of a Docker image, is scanned on its own. Requires Entrepot 1.5.0 or later. (see below for nested schema)
+	// +kubebuilder:validation:Optional
+	Clamav *ClamavParameters `json:"clamav,omitempty" tf:"clamav,omitempty"`
 
 	// (Boolean) Disabled scanners are skipped. Default true.
 	// Disabled scanners are skipped. Default `true`.
@@ -264,8 +348,8 @@ type ScannerParameters struct {
 	// +kubebuilder:validation:Optional
 	Trivy *TrivyParameters `json:"trivy,omitempty" tf:"trivy,omitempty"`
 
-	// (String) trivy, grype, webhook or metadefender. Changing it forces a new scanner.
-	// `trivy`, `grype`, `webhook` or `metadefender`. Changing it forces a new scanner.
+	// (String) trivy, grype, webhook, metadefender or clamav. Changing it forces a new scanner.
+	// `trivy`, `grype`, `webhook`, `metadefender` or `clamav`. Changing it forces a new scanner.
 	// +kubebuilder:validation:Optional
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 
@@ -292,7 +376,7 @@ type TrivyInitParameters struct {
 	// Trivy server for client/server mode, e.g. `http://trivy:4954` (recommended: keeps one vulnerability DB).
 	ServerURL *string `json:"serverUrl,omitempty" tf:"server_url,omitempty"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Scan timeout in seconds.
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 }
@@ -311,7 +395,7 @@ type TrivyObservation struct {
 	// Trivy server for client/server mode, e.g. `http://trivy:4954` (recommended: keeps one vulnerability DB).
 	ServerURL *string `json:"serverUrl,omitempty" tf:"server_url,omitempty"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Scan timeout in seconds.
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 }
@@ -338,7 +422,7 @@ type TrivyParameters struct {
 	// +kubebuilder:validation:Optional
 	ServerURL *string `json:"serverUrl,omitempty" tf:"server_url,omitempty"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Scan timeout in seconds.
 	// +kubebuilder:validation:Optional
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
@@ -350,22 +434,22 @@ type WebhookInitParameters struct {
 	// HMAC-SHA256 key for the `X-Entrepot-Signature` header. Removing it from the configuration keeps the value stored on the server.
 	SecretSecretRef *v2.LocalSecretKeySelector `json:"secretSecretRef,omitempty" tf:"-"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Time allowed for the callback in seconds (server default 900).
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 
-	// (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+	// rest base URL, e.g. http://clamav:9000.
 	// Endpoint that receives scan requests (http or https).
 	URL *string `json:"url,omitempty" tf:"url,omitempty"`
 }
 
 type WebhookObservation struct {
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Time allowed for the callback in seconds (server default 900).
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 
-	// (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+	// rest base URL, e.g. http://clamav:9000.
 	// Endpoint that receives scan requests (http or https).
 	URL *string `json:"url,omitempty" tf:"url,omitempty"`
 }
@@ -377,12 +461,12 @@ type WebhookParameters struct {
 	// +kubebuilder:validation:Optional
 	SecretSecretRef *v2.LocalSecretKeySelector `json:"secretSecretRef,omitempty" tf:"-"`
 
-	// (Number) Scan timeout in seconds.
+	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Time allowed for the callback in seconds (server default 900).
 	// +kubebuilder:validation:Optional
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
 
-	// (String) MetaDefender Core REST API, e.g. https://metadefender.example.com:8008.
+	// rest base URL, e.g. http://clamav:9000.
 	// Endpoint that receives scan requests (http or https).
 	// +kubebuilder:validation:Optional
 	URL *string `json:"url" tf:"url,omitempty"`
@@ -415,7 +499,7 @@ type ScannerStatus struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:storageversion
 
-// Scanner is the Schema for the Scanners API. A vulnerability scanner that repositories can use through their scan.scanners setting. trivy and grype run the CLI on the Entrepot server (Trivy optionally in client/server mode); webhook delegates scans to an external service that calls back with results; metadefender sends the files of each package (and the layers of Docker images) to OPSWAT MetaDefender Core for malware analysis (Entrepot 1.2.0 or later). A scanner cannot be deleted while a repository uses it: remove it from the repositories' scan.
+// Scanner is the Schema for the Scanners API. A vulnerability scanner that repositories can use through their scan.scanners setting. trivy and grype run the CLI on the Entrepot server (Trivy optionally in client/server mode); webhook delegates scans to an external service that calls back with results; metadefender sends the files of each package (and the layers of Docker images) to OPSWAT MetaDefender Core for malware analysis (Entrepot 1.2.0 or later); clamav sends them to ClamAV through a clamav-rest service, each file and Docker layer on its own (Entrepot 1.5.0 or later). A scanner cannot be deleted while a repository uses it: remove it from the repositories' scan.
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"
 // +kubebuilder:printcolumn:name="READY",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 // +kubebuilder:printcolumn:name="EXTERNAL-NAME",type="string",JSONPath=".metadata.annotations.crossplane\\.io/external-name"

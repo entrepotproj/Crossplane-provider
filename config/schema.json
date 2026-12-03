@@ -1507,6 +1507,46 @@
         "entrepot_scanner": {
           "block": {
             "attributes": {
+              "clamav": {
+                "description": "Settings for `type = \"clamav\"` (required for that type): ClamAV through a [clamav-rest](https://github.com/ajilach/clamav-rest) service. Every file of a component, and every layer of a Docker image, is scanned on its own. Requires Entrepot 1.5.0 or later.",
+                "description_kind": "markdown",
+                "nested_type": {
+                  "attributes": {
+                    "ca_certificate": {
+                      "description": "PEM certificates to trust for an `https` `url`, when it uses an internal CA.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "concurrency": {
+                      "description": "Files of a component scanned at once (server default 2, at most 16).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "max_file_size_mb": {
+                      "description": "Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "timeout_seconds": {
+                      "description": "Time allowed to scan all files of a component, in seconds (server default 600).",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
+                    "url": {
+                      "description": "clamav-rest base URL, e.g. `http://clamav:9000`.",
+                      "description_kind": "markdown",
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "optional": true
+              },
               "enabled": {
                 "computed": true,
                 "description": "Disabled scanners are skipped. Default `true`.",
@@ -1674,7 +1714,7 @@
                 "optional": true
               },
               "type": {
-                "description": "`trivy`, `grype`, `webhook` or `metadefender`. Changing it forces a new scanner.",
+                "description": "`trivy`, `grype`, `webhook`, `metadefender` or `clamav`. Changing it forces a new scanner.",
                 "description_kind": "markdown",
                 "required": true,
                 "type": "string"
@@ -1709,7 +1749,7 @@
                 "optional": true
               }
             },
-            "description": "A vulnerability scanner that repositories can use through their `scan.scanners` setting. `trivy` and `grype` run the CLI on the Entrepot server (Trivy optionally in client/server mode); `webhook` delegates scans to an external service that calls back with results; `metadefender` sends the files of each package (and the layers of Docker images) to OPSWAT MetaDefender Core for malware analysis (Entrepot 1.2.0 or later).\n\nA scanner cannot be deleted while a repository uses it: remove it from the repositories' `scan.scanners` first (Terraform does this in the right order when the repository references the scanner resource).",
+            "description": "A vulnerability scanner that repositories can use through their `scan.scanners` setting. `trivy` and `grype` run the CLI on the Entrepot server (Trivy optionally in client/server mode); `webhook` delegates scans to an external service that calls back with results; `metadefender` sends the files of each package (and the layers of Docker images) to OPSWAT MetaDefender Core for malware analysis (Entrepot 1.2.0 or later); `clamav` sends them to ClamAV through a clamav-rest service, each file and Docker layer on its own (Entrepot 1.5.0 or later).\n\nA scanner cannot be deleted while a repository uses it: remove it from the repositories' `scan.scanners` first (Terraform does this in the right order when the repository references the scanner resource).",
             "description_kind": "markdown"
           },
           "version": 0

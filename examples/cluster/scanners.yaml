@@ -1,0 +1,15 @@
+# ClamAV through a clamav-rest service (the Entrepot Helm chart's
+# scanning.clamav, or your own): every package file, and every Docker layer
+# on its own. Select it in a repository's scan.scanners. Needs Entrepot 1.5.0
+# or later.
+apiVersion: security.entrepotproj.io/v1alpha1
+kind: Scanner
+metadata:
+  name: clamav
+spec:
+  forProvider:
+    type: clamav
+    rescanIntervalHours: 24
+    clamav:
+      url: http://entrepot-clamav.entrepot.svc:9000
+      maxFileSizeMb: 2000
