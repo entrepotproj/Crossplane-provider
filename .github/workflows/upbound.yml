@@ -1,0 +1,66 @@
+name: Upbound Marketplace
+
+# Copies a released package from ghcr.io to the Upbound Marketplace,
+# xpkg.upbound.io/<UPBOUND_ORG>/provider-entrepot:<tag>. The release workflow
+# calls it after each publish; run it by hand to copy an earlier release.
+#
+# Needs, in the repository's Actions settings:
+#   - variable UPBOUND_ORG: the Upbound organization (without it, this skips);
+#   - secrets UPBOUND_ACCESS_ID and UPBOUND_TOKEN: a robot token whose robot
+#     is on a team with write permission on the provider-entrepot repository.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to copy, e.g. v0.6.0
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to copy, e.g. v0.6.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  SOURCE: ghcr.io/entrepotproj/provider-entrepot
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    if: vars.UPBOUND_ORG != ''
+    timeout-minutes: 15
+    steps:
+      - name: Check the inputs
+        env:
+          TAG: ${{ inputs.tag }}
+          ACCESS_ID: ${{ secrets.UPBOUND_ACCESS_ID }}
+          TOKEN: ${{ secrets.UPBOUND_TOKEN }}
+        run: |
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::tag must look like v1.2.3, got '$TAG'"; exit 1 ;;
+          esac
+          if [ -z "$ACCESS_ID" ] || [ -z "$TOKEN" ]; then
+            echo "::error::UPBOUND_ORG is set but the UPBOUND_ACCESS_ID or UPBOUND_TOKEN secret is missing"
+            exit 1
+          fi
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: xpkg.upbound.io
+          username: ${{ secrets.UPBOUND_ACCESS_ID }}
+          password: ${{ secrets.UPBOUND_TOKEN }}
+      - name: Copy the package
+        # The ghcr.io package is public. imagetools copies the multi-arch
+        # index and both platform images as they are, without a rebuild.
+        env:
+          TAG: ${{ inputs.tag }}
+          TARGET: xpkg.upbound.io/${{ vars.UPBOUND_ORG }}/provider-entrepot
+        run: |
+          docker buildx imagetools create --tag "$TARGET:$TAG" "$SOURCE:$TAG"
+          docker buildx imagetools inspect "$TARGET:$TAG"
+          echo "Published $TARGET:$TAG" >> "$GITHUB_STEP_SUMMARY"

@@ -4,7 +4,8 @@ name: Release
 # last v* tag include a fix, a feature or a breaking change, it tags the next
 # version and writes the GitHub release; the publish job then builds the
 # provider for amd64 and arm64 and pushes one multi-arch Crossplane package,
-# ghcr.io/entrepotproj/provider-entrepot:<tag>.
+# ghcr.io/entrepotproj/provider-entrepot:<tag>. The upbound job then copies it
+# to the Upbound Marketplace (see upbound.yml; skipped without UPBOUND_ORG).
 on:
   push:
     branches: [main]
@@ -102,3 +103,10 @@ jobs:
         run: |
           crossplane xpkg push -f provider-entrepot-amd64.xpkg,provider-entrepot-arm64.xpkg "$PACKAGE:$TAG"
           echo "Published $PACKAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"
+
+  upbound:
+    needs: [release, publish]
+    uses: ./.github/workflows/upbound.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit
