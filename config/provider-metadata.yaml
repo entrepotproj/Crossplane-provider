@@ -522,6 +522,7 @@ resources:
                 {
                   "clamav": {
                     "max_file_size_mb": 2000,
+                    "max_signature_age_hours": 48,
                     "url": "http://entrepot-clamav.entrepot.svc:9000"
                   },
                   "name": "clamav",
@@ -541,6 +542,7 @@ resources:
             id: (String) Same as name.
             max_file_size_mb: (Number) Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's MAX_FILE_SIZE (at most 2000 for ClamAV).
             max_result_age_hours: (Number) Earlier analyses older than this are not reused (server default 24).
+            max_signature_age_hours: '(Number) Scans, and the scanner test, fail while the service''s signatures are older than this many hours (no limit when unset), so components stay blocked (with block_on_error) when signature updates stop. ClamAV publishes signatures at least daily: 48 is a good value. Requires Entrepot 1.6.0 or later.'
             metadefender: '(Attributes) Settings for type = "metadefender" (required for that type): an OPSWAT MetaDefender Core server (REST API v5). Requires Entrepot 1.2.0 or later. (see below for nested schema)'
             name: (String) Scanner name. Changing it forces a new scanner.
             rescan_interval_hours: (Number) Re-scan components periodically, every this many hours (0, the default, never re-scans).

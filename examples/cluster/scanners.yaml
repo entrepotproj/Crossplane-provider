@@ -13,3 +13,5 @@ spec:
     clamav:
       url: http://entrepot-clamav.entrepot.svc:9000
       maxFileSizeMb: 2000
+      # Scans fail while the signatures are older (Entrepot 1.6.0).
+      maxSignatureAgeHours: 48

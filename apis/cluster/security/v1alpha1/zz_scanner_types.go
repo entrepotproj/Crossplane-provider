@@ -27,6 +27,10 @@ type ClamavInitParameters struct {
 	// Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).
 	MaxFileSizeMb *float64 `json:"maxFileSizeMb,omitempty" tf:"max_file_size_mb,omitempty"`
 
+	// (Number) Scans, and the scanner test, fail while the service's signatures are older than this many hours (no limit when unset), so components stay blocked (with block_on_error) when signature updates stop. ClamAV publishes signatures at least daily: 48 is a good value. Requires Entrepot 1.6.0 or later.
+	// Scans, and the scanner test, fail while the service's signatures are older than this many hours (no limit when unset), so components stay blocked (with `block_on_error`) when signature updates stop. ClamAV publishes signatures at least daily: 48 is a good value. Requires Entrepot 1.6.0 or later.
+	MaxSignatureAgeHours *float64 `json:"maxSignatureAgeHours,omitempty" tf:"max_signature_age_hours,omitempty"`
+
 	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Time allowed to scan all files of a component, in seconds (server default 600).
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
@@ -49,6 +53,10 @@ type ClamavObservation struct {
 	// (Number) Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's MAX_FILE_SIZE (at most 2000 for ClamAV).
 	// Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).
 	MaxFileSizeMb *float64 `json:"maxFileSizeMb,omitempty" tf:"max_file_size_mb,omitempty"`
+
+	// (Number) Scans, and the scanner test, fail while the service's signatures are older than this many hours (no limit when unset), so components stay blocked (with block_on_error) when signature updates stop. ClamAV publishes signatures at least daily: 48 is a good value. Requires Entrepot 1.6.0 or later.
+	// Scans, and the scanner test, fail while the service's signatures are older than this many hours (no limit when unset), so components stay blocked (with `block_on_error`) when signature updates stop. ClamAV publishes signatures at least daily: 48 is a good value. Requires Entrepot 1.6.0 or later.
+	MaxSignatureAgeHours *float64 `json:"maxSignatureAgeHours,omitempty" tf:"max_signature_age_hours,omitempty"`
 
 	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Time allowed to scan all files of a component, in seconds (server default 600).
@@ -75,6 +83,11 @@ type ClamavParameters struct {
 	// Files larger than this are not sent and their scan fails (no limit when unset). Set it to the service's `MAX_FILE_SIZE` (at most 2000 for ClamAV).
 	// +kubebuilder:validation:Optional
 	MaxFileSizeMb *float64 `json:"maxFileSizeMb,omitempty" tf:"max_file_size_mb,omitempty"`
+
+	// (Number) Scans, and the scanner test, fail while the service's signatures are older than this many hours (no limit when unset), so components stay blocked (with block_on_error) when signature updates stop. ClamAV publishes signatures at least daily: 48 is a good value. Requires Entrepot 1.6.0 or later.
+	// Scans, and the scanner test, fail while the service's signatures are older than this many hours (no limit when unset), so components stay blocked (with `block_on_error`) when signature updates stop. ClamAV publishes signatures at least daily: 48 is a good value. Requires Entrepot 1.6.0 or later.
+	// +kubebuilder:validation:Optional
+	MaxSignatureAgeHours *float64 `json:"maxSignatureAgeHours,omitempty" tf:"max_signature_age_hours,omitempty"`
 
 	// (Number) Time allowed to scan all files of a component, in seconds (server default 600).
 	// Time allowed to scan all files of a component, in seconds (server default 600).

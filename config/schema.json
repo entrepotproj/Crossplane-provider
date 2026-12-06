@@ -1530,6 +1530,12 @@
                       "optional": true,
                       "type": "number"
                     },
+                    "max_signature_age_hours": {
+                      "description": "Scans, and the scanner test, fail while the service's signatures are older than this many hours (no limit when unset), so components stay blocked (with `block_on_error`) when signature updates stop. ClamAV publishes signatures at least daily: 48 is a good value. Requires Entrepot 1.6.0 or later.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": "number"
+                    },
                     "timeout_seconds": {
                       "description": "Time allowed to scan all files of a component, in seconds (server default 600).",
                       "description_kind": "markdown",

@@ -31,6 +31,11 @@ func (in *ClamavInitParameters) DeepCopyInto(out *ClamavInitParameters) {
 		*out = new(float64)
 		**out = **in
 	}
+	if in.MaxSignatureAgeHours != nil {
+		in, out := &in.MaxSignatureAgeHours, &out.MaxSignatureAgeHours
+		*out = new(float64)
+		**out = **in
+	}
 	if in.TimeoutSeconds != nil {
 		in, out := &in.TimeoutSeconds, &out.TimeoutSeconds
 		*out = new(float64)
@@ -71,6 +76,11 @@ func (in *ClamavObservation) DeepCopyInto(out *ClamavObservation) {
 		*out = new(float64)
 		**out = **in
 	}
+	if in.MaxSignatureAgeHours != nil {
+		in, out := &in.MaxSignatureAgeHours, &out.MaxSignatureAgeHours
+		*out = new(float64)
+		**out = **in
+	}
 	if in.TimeoutSeconds != nil {
 		in, out := &in.TimeoutSeconds, &out.TimeoutSeconds
 		*out = new(float64)
@@ -108,6 +118,11 @@ func (in *ClamavParameters) DeepCopyInto(out *ClamavParameters) {
 	}
 	if in.MaxFileSizeMb != nil {
 		in, out := &in.MaxFileSizeMb, &out.MaxFileSizeMb
+		*out = new(float64)
+		**out = **in
+	}
+	if in.MaxSignatureAgeHours != nil {
+		in, out := &in.MaxSignatureAgeHours, &out.MaxSignatureAgeHours
 		*out = new(float64)
 		**out = **in
 	}
