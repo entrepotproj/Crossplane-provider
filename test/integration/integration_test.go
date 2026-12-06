@@ -387,33 +387,38 @@ func (w testWriter) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// A ClamAV scanner (Entrepot 1.5.0): created, updated in place and deleted.
+// A ClamAV scanner (Entrepot 1.5.0; maxSignatureAgeHours 1.6.0): created,
+// updated in place and deleted.
 // The service isn't contacted until a repository scans with it.
 func TestClamAVScanner(t *testing.T) {
 	e := newEnv(t)
 	sc := &securityv1alpha1.Scanner{ObjectMeta: metav1.ObjectMeta{Name: randName("clamav")}}
 	sc.Spec.ForProvider = securityv1alpha1.ScannerParameters{Type: ptr.To("clamav"), RescanIntervalHours: ptr.To(24.0),
 		Clamav: &securityv1alpha1.ClamavParameters{URL: ptr.To("http://clamav.example.invalid:9000"),
-			Concurrency: ptr.To(4.0), MaxFileSizeMb: ptr.To(2000.0)}}
+			Concurrency: ptr.To(4.0), MaxFileSizeMb: ptr.To(2000.0), MaxSignatureAgeHours: ptr.To(48.0)}}
 	clusterPCRef(sc)
 	e.apply(sc)
 
 	var got struct {
 		Type   string
 		Clamav struct {
-			URL           string
-			Concurrency   int
-			MaxFileSizeMb int
+			URL                  string
+			Concurrency          int
+			MaxFileSizeMb        int
+			MaxSignatureAgeHours int
 		}
 	}
 	if code := e.get(e.srv.Token, "/scanners/"+sc.Name, &got); code != http.StatusOK || got.Type != "clamav" ||
-		got.Clamav.URL != "http://clamav.example.invalid:9000" || got.Clamav.Concurrency != 4 || got.Clamav.MaxFileSizeMb != 2000 {
+		got.Clamav.URL != "http://clamav.example.invalid:9000" || got.Clamav.Concurrency != 4 || got.Clamav.MaxFileSizeMb != 2000 ||
+		got.Clamav.MaxSignatureAgeHours != 48 {
 		t.Fatalf("scanner: %d %+v", code, got)
 	}
 
 	sc.Spec.ForProvider.Clamav.Concurrency = ptr.To(8.0)
+	sc.Spec.ForProvider.Clamav.MaxSignatureAgeHours = ptr.To(72.0)
 	e.apply(sc)
-	if code := e.get(e.srv.Token, "/scanners/"+sc.Name, &got); code != http.StatusOK || got.Clamav.Concurrency != 8 {
+	if code := e.get(e.srv.Token, "/scanners/"+sc.Name, &got); code != http.StatusOK || got.Clamav.Concurrency != 8 ||
+		got.Clamav.MaxSignatureAgeHours != 72 {
 		t.Fatalf("updated scanner: %d %+v", code, got)
 	}
 
