@@ -1,8 +1,11 @@
 name: Upbound Marketplace
 
 # Copies a released package from ghcr.io to the Upbound Marketplace,
-# xpkg.upbound.io/<UPBOUND_ORG>/provider-entrepot:<tag>. The release workflow
-# calls it after each publish; run it by hand to copy an earlier release.
+# xpkg.upbound.io/<UPBOUND_ORG>/provider-entrepot:<tag>, then attaches the
+# Marketplace extensions in ./extensions (the listing's icon,
+# extensions/icons/icon.svg) with `up alpha xpkg append`. The ghcr.io package
+# is unchanged. The release workflow calls it after each publish; run it by
+# hand to copy an earlier release.
 #
 # Needs, in the repository's Actions settings:
 #   - variable UPBOUND_ORG: the Upbound organization (without it, this skips);
@@ -48,6 +51,7 @@ jobs:
             echo "::error::UPBOUND_ORG is set but the UPBOUND_ACCESS_ID or UPBOUND_TOKEN secret is missing"
             exit 1
           fi
+      - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -64,3 +68,19 @@ jobs:
           docker buildx imagetools create --tag "$TARGET:$TAG" "$SOURCE:$TAG"
           docker buildx imagetools inspect "$TARGET:$TAG"
           echo "Published $TARGET:$TAG" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install the up CLI
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/up" "https://cli.upbound.io/stable/current/bin/linux_amd64/up"
+          chmod +x "$RUNNER_TEMP/up"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/up" version --client
+      - name: Attach the Marketplace icon
+        # up reads the docker login above. append adds the extensions to the
+        # package's index on xpkg.upbound.io; the platform images don't change.
+        env:
+          TAG: ${{ inputs.tag }}
+          TARGET: xpkg.upbound.io/${{ vars.UPBOUND_ORG }}/provider-entrepot
+        run: |
+          up alpha xpkg append --extensions-root=./extensions "$TARGET:$TAG"
+          docker buildx imagetools inspect "$TARGET:$TAG"
+          echo "Attached the Marketplace extensions (icon) to $TARGET:$TAG" >> "$GITHUB_STEP_SUMMARY"

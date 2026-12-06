@@ -133,7 +133,8 @@ Every push to `main` runs CI, then [semantic-release](https://semantic-release.g
 The release job pushes the multi-arch package to `ghcr.io/entrepotproj/provider-entrepot:<tag>`,
 then copies it to the Upbound Marketplace (`xpkg.upbound.io/<UPBOUND_ORG>/provider-entrepot:<tag>`)
 when the `UPBOUND_ORG` variable and the `UPBOUND_ACCESS_ID` and `UPBOUND_TOKEN` secrets (an
-Upbound robot token) are set. To copy an earlier release, run the **Upbound Marketplace** workflow
+Upbound robot token) are set, and attaches the Marketplace listing's icon
+(`extensions/icons/icon.svg`). To copy an earlier release, run the **Upbound Marketplace** workflow
 by hand with its tag.
 
 Versions started aligned with the Terraform provider: v0.4.0 is built from
