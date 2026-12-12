@@ -427,3 +427,56 @@ func TestClamAVScanner(t *testing.T) {
 		t.Fatalf("scanner after delete: %d", code)
 	}
 }
+
+// TestRepositoryBackgroundScanners resolves scan.backgroundScannersRefs to
+// Scanner names, and moves the background role from one scanner to the other.
+func TestRepositoryBackgroundScanners(t *testing.T) {
+	e := newEnv(t)
+	var scanners []*securityv1alpha1.Scanner
+	for _, prefix := range []string{"fast", "slow"} {
+		sc := &securityv1alpha1.Scanner{ObjectMeta: metav1.ObjectMeta{Name: randName(prefix)}}
+		sc.Spec.ForProvider = securityv1alpha1.ScannerParameters{Type: ptr.To("clamav"),
+			Clamav: &securityv1alpha1.ClamavParameters{URL: ptr.To("http://clamav.example.invalid:9000")}}
+		clusterPCRef(sc)
+		e.apply(sc)
+		scanners = append(scanners, sc)
+	}
+	fast, slow := scanners[0], scanners[1]
+
+	repo := &repov1alpha1.Repository{ObjectMeta: metav1.ObjectMeta{Name: randName("scanned")}}
+	repo.Spec.ForProvider = repov1alpha1.RepositoryParameters{Format: ptr.To("raw"), Kind: ptr.To("hosted"),
+		BlobStore: ptr.To("default"),
+		Scan: &repov1alpha1.ScanParameters{Mode: ptr.To("quarantine"), BlockUntilScanned: ptr.To(true),
+			HoldSeconds:            ptr.To(60.0),
+			ScannersRefs:           []xpv2.Reference{{Name: fast.Name}, {Name: slow.Name}},
+			BackgroundScannersRefs: []xpv2.Reference{{Name: slow.Name}}}}
+	clusterPCRef(repo)
+	e.apply(repo)
+
+	var got struct {
+		Scan struct {
+			Scanners, BackgroundScanners []string
+		}
+	}
+	if code := e.get(e.srv.Token, "/repositories/"+repo.Name, &got); code != http.StatusOK ||
+		!slices.Equal(got.Scan.Scanners, []string{fast.Name, slow.Name}) ||
+		!slices.Equal(got.Scan.BackgroundScanners, []string{slow.Name}) {
+		t.Fatalf("created repository: %d %+v", code, got)
+	}
+	if bg := repo.Spec.ForProvider.Scan.BackgroundScanners; len(bg) != 1 || ptr.Deref(bg[0], "") != slow.Name {
+		t.Fatalf("resolved backgroundScanners = %v", bg)
+	}
+
+	repo.Spec.ForProvider.Scan.BackgroundScanners = nil
+	repo.Spec.ForProvider.Scan.BackgroundScannersRefs = []xpv2.Reference{{Name: fast.Name}}
+	e.apply(repo)
+	if code := e.get(e.srv.Token, "/repositories/"+repo.Name, &got); code != http.StatusOK ||
+		!slices.Equal(got.Scan.BackgroundScanners, []string{fast.Name}) {
+		t.Fatalf("updated repository: %d %+v", code, got)
+	}
+
+	e.remove(repo)
+	for _, sc := range scanners {
+		e.remove(sc)
+	}
+}

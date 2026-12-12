@@ -97,6 +97,25 @@ func (mg *Repository) ResolveReferences(ctx context.Context, c client.Reader) er
 	}
 	if mg.Spec.ForProvider.Scan != nil {
 		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.Scan.BackgroundScanners),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.ForProvider.Scan.BackgroundScannersRefs,
+			Selector:      mg.Spec.ForProvider.Scan.BackgroundScannersSelector,
+			To: reference.To{
+				List:    &v1alpha11.ScannerList{},
+				Managed: &v1alpha11.Scanner{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.Scan.BackgroundScanners")
+		}
+		mg.Spec.ForProvider.Scan.BackgroundScanners = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.ForProvider.Scan.BackgroundScannersRefs = mrsp.ResolvedReferences
+
+	}
+	if mg.Spec.ForProvider.Scan != nil {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
 			CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.Scan.Scanners),
 			Extract:       reference.ExternalName(),
 			Namespace:     mg.GetNamespace(),
@@ -184,6 +203,25 @@ func (mg *Repository) ResolveReferences(ctx context.Context, c client.Reader) er
 		}
 		mg.Spec.InitProvider.Proxy.RoutingRule = reference.ToPtrValue(rsp.ResolvedValue)
 		mg.Spec.InitProvider.Proxy.RoutingRuleRef = rsp.ResolvedReference
+
+	}
+	if mg.Spec.InitProvider.Scan != nil {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.InitProvider.Scan.BackgroundScanners),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.InitProvider.Scan.BackgroundScannersRefs,
+			Selector:      mg.Spec.InitProvider.Scan.BackgroundScannersSelector,
+			To: reference.To{
+				List:    &v1alpha11.ScannerList{},
+				Managed: &v1alpha11.Scanner{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.Scan.BackgroundScanners")
+		}
+		mg.Spec.InitProvider.Scan.BackgroundScanners = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.InitProvider.Scan.BackgroundScannersRefs = mrsp.ResolvedReferences
 
 	}
 	if mg.Spec.InitProvider.Scan != nil {
