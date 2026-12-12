@@ -15,3 +15,20 @@ spec:
       maxFileSizeMb: 2000
       # Scans fail while the signatures are older (Entrepot 1.6.0).
       maxSignatureAgeHours: 48
+---
+# MetaDefender Core: every package file and Docker layer is analysed by
+# its engines. Large images can take minutes, so the GHCR repository in
+# repositories.yaml runs it in the background. Set webUrl to the console
+# address people's browsers reach, so scans link to MetaDefender's report.
+apiVersion: security.entrepotproj.io/v1alpha1
+kind: Scanner
+metadata:
+  name: metadefender
+spec:
+  forProvider:
+    type: metadefender
+    rescanIntervalHours: 168
+    metadefender:
+      url: http://metadefender.entrepot.svc:8008
+      rule: Packages
+      webUrl: https://metadefender.example.com:8008/#/public/process/dataId/{dataId}

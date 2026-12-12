@@ -198,6 +198,30 @@ resources:
                     "remote_url": "https://registry-1.docker.io"
                   }
                 }
+            - name: ghcr
+              manifest: |-
+                {
+                  "blob_store": "default",
+                  "format": "docker",
+                  "kind": "proxy",
+                  "name": "ghcr",
+                  "proxy": {
+                    "remote_url": "https://ghcr.io"
+                  },
+                  "scan": {
+                    "background_scanners": [
+                      "metadefender"
+                    ],
+                    "block_on_error": true,
+                    "block_until_scanned": true,
+                    "hold_seconds": 300,
+                    "mode": "quarantine",
+                    "scanners": [
+                      "clamav",
+                      "metadefender"
+                    ]
+                  }
+                }
             - name: npm_internal
               manifest: |-
                 {
@@ -269,6 +293,7 @@ resources:
             anonymous_read: (Boolean) Allow unauthenticated reads.
             apt: (Attributes) Apt distributions to publish. (see below for nested schema)
             architectures: (List of String) Architectures, e.g. amd64, arm64, all.
+            background_scanners: '(List of String) Scanners (from scanners) that run in the background: block_until_scanned and hold_seconds don''t wait for them and block_on_error ignores their errors. Their findings still quarantine the component once they finish, so later downloads are blocked. For slow scanners such as MetaDefender on large images. Server default: none. Requires Entrepot 1.7.0 or later.'
             blob_store: (String) Blob store for the repository's content. Changing it forces a new repository (content is not migrated).
             block_on_error: '(Boolean) Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.'
             block_until_scanned: '(Boolean) Quarantine mode: block downloads of components that have not been scanned yet. Server default: false.'

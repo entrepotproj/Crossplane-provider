@@ -53,3 +53,28 @@ spec:
       remoteUrl: https://registry-1.docker.io
     docker:
       host: hub.entrepot.example.com
+---
+# A GHCR cache: pulls wait for ClamAV, while MetaDefender runs in the
+# background; its findings still quarantine the image, so later pulls are
+# blocked (backgroundScanners needs Entrepot 1.7.0 or later).
+apiVersion: repository.entrepotproj.io/v1alpha1
+kind: Repository
+metadata:
+  name: ghcr
+spec:
+  forProvider:
+    format: docker
+    kind: proxy
+    blobStore: default
+    proxy:
+      remoteUrl: https://ghcr.io
+    scan:
+      scannersRefs:
+        - name: clamav
+        - name: metadefender
+      backgroundScannersRefs:
+        - name: metadefender
+      mode: quarantine
+      blockUntilScanned: true
+      holdSeconds: 300
+      blockOnError: true

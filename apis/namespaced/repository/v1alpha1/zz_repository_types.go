@@ -516,6 +516,19 @@ type RepositoryParameters struct {
 
 type ScanInitParameters struct {
 
+	// (List of String) Scanners (from scanners) that run in the background: block_until_scanned and hold_seconds don't wait for them and block_on_error ignores their errors. Their findings still quarantine the component once they finish, so later downloads are blocked. For slow scanners such as MetaDefender on large images. Server default: none. Requires Entrepot 1.7.0 or later.
+	// Scanners (from `scanners`) that run in the background: `block_until_scanned` and `hold_seconds` don't wait for them and `block_on_error` ignores their errors. Their findings still quarantine the component once they finish, so later downloads are blocked. For slow scanners such as MetaDefender on large images. Server default: none. Requires Entrepot 1.7.0 or later.
+	// +crossplane:generate:reference:type=github.com/entrepotproj/crossplane-provider/apis/namespaced/security/v1alpha1.Scanner
+	BackgroundScanners []*string `json:"backgroundScanners,omitempty" tf:"background_scanners,omitempty"`
+
+	// References to Scanner in security to populate backgroundScanners.
+	// +kubebuilder:validation:Optional
+	BackgroundScannersRefs []v2.NamespacedReference `json:"backgroundScannersRefs,omitempty" tf:"-"`
+
+	// Selector for a list of Scanner in security to populate backgroundScanners.
+	// +kubebuilder:validation:Optional
+	BackgroundScannersSelector *v2.NamespacedSelector `json:"backgroundScannersSelector,omitempty" tf:"-"`
+
 	// (Boolean) Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.
 	// Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.
 	BlockOnError *bool `json:"blockOnError,omitempty" tf:"block_on_error,omitempty"`
@@ -562,6 +575,10 @@ type ScanInitParameters struct {
 
 type ScanObservation struct {
 
+	// (List of String) Scanners (from scanners) that run in the background: block_until_scanned and hold_seconds don't wait for them and block_on_error ignores their errors. Their findings still quarantine the component once they finish, so later downloads are blocked. For slow scanners such as MetaDefender on large images. Server default: none. Requires Entrepot 1.7.0 or later.
+	// Scanners (from `scanners`) that run in the background: `block_until_scanned` and `hold_seconds` don't wait for them and `block_on_error` ignores their errors. Their findings still quarantine the component once they finish, so later downloads are blocked. For slow scanners such as MetaDefender on large images. Server default: none. Requires Entrepot 1.7.0 or later.
+	BackgroundScanners []*string `json:"backgroundScanners,omitempty" tf:"background_scanners,omitempty"`
+
 	// (Boolean) Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.
 	// Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.
 	BlockOnError *bool `json:"blockOnError,omitempty" tf:"block_on_error,omitempty"`
@@ -598,6 +615,20 @@ type ScanObservation struct {
 }
 
 type ScanParameters struct {
+
+	// (List of String) Scanners (from scanners) that run in the background: block_until_scanned and hold_seconds don't wait for them and block_on_error ignores their errors. Their findings still quarantine the component once they finish, so later downloads are blocked. For slow scanners such as MetaDefender on large images. Server default: none. Requires Entrepot 1.7.0 or later.
+	// Scanners (from `scanners`) that run in the background: `block_until_scanned` and `hold_seconds` don't wait for them and `block_on_error` ignores their errors. Their findings still quarantine the component once they finish, so later downloads are blocked. For slow scanners such as MetaDefender on large images. Server default: none. Requires Entrepot 1.7.0 or later.
+	// +crossplane:generate:reference:type=github.com/entrepotproj/crossplane-provider/apis/namespaced/security/v1alpha1.Scanner
+	// +kubebuilder:validation:Optional
+	BackgroundScanners []*string `json:"backgroundScanners,omitempty" tf:"background_scanners,omitempty"`
+
+	// References to Scanner in security to populate backgroundScanners.
+	// +kubebuilder:validation:Optional
+	BackgroundScannersRefs []v2.NamespacedReference `json:"backgroundScannersRefs,omitempty" tf:"-"`
+
+	// Selector for a list of Scanner in security to populate backgroundScanners.
+	// +kubebuilder:validation:Optional
+	BackgroundScannersSelector *v2.NamespacedSelector `json:"backgroundScannersSelector,omitempty" tf:"-"`
 
 	// (Boolean) Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.
 	// Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.

@@ -452,6 +452,15 @@
                 "description_kind": "markdown",
                 "nested_type": {
                   "attributes": {
+                    "background_scanners": {
+                      "computed": true,
+                      "description": "Scanners downloads don't wait for; their findings still quarantine (empty before Entrepot 1.7.0).",
+                      "description_kind": "markdown",
+                      "type": [
+                        "list",
+                        "string"
+                      ]
+                    },
                     "block_on_error": {
                       "computed": true,
                       "description": "Whether downloads of components whose latest scan failed are blocked (fail closed).",
@@ -1224,6 +1233,16 @@
                 "description_kind": "markdown",
                 "nested_type": {
                   "attributes": {
+                    "background_scanners": {
+                      "computed": true,
+                      "description": "Scanners (from `scanners`) that run in the background: `block_until_scanned` and `hold_seconds` don't wait for them and `block_on_error` ignores their errors. Their findings still quarantine the component once they finish, so later downloads are blocked. For slow scanners such as MetaDefender on large images. Server default: none. Requires Entrepot 1.7.0 or later.",
+                      "description_kind": "markdown",
+                      "optional": true,
+                      "type": [
+                        "list",
+                        "string"
+                      ]
+                    },
                     "block_on_error": {
                       "computed": true,
                       "description": "Quarantine mode: fail closed, blocking downloads of components whose latest scan failed until a retry succeeds. Verdicts become strict: a component stays pending until every selected scanner has scanned its current content. Server default: false. Requires Entrepot 1.2.0 or later.",

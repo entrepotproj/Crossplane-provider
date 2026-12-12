@@ -34,11 +34,12 @@ var groupKinds = map[string]groupKind{
 // referenced object's external name is its Entrepot name.
 var references = map[string]map[string]string{
 	"entrepot_repository": {
-		"blob_store":         "entrepot_blob_store",
-		"cleanup_policies":   "entrepot_cleanup_policy",
-		"group.members":      "entrepot_repository",
-		"proxy.routing_rule": "entrepot_routing_rule",
-		"scan.scanners":      "entrepot_scanner",
+		"blob_store":               "entrepot_blob_store",
+		"cleanup_policies":         "entrepot_cleanup_policy",
+		"group.members":            "entrepot_repository",
+		"proxy.routing_rule":       "entrepot_routing_rule",
+		"scan.scanners":            "entrepot_scanner",
+		"scan.background_scanners": "entrepot_scanner",
 	},
 	"entrepot_repository_signing_key": {"repository": "entrepot_repository"},
 	"entrepot_role_binding":           {"role": "entrepot_role"},

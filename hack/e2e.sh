@@ -106,6 +106,7 @@ api /repositories/docker-hub | jq -e '.docker.host == "hub.entrepot.example.com"
 api /repositories/pypi-team-a | jq -e '.format == "pypi"'
 api /service-accounts | jq -e 'map(.username) | index("sa:ci-publisher") and index("sa:team-a-ci")'
 api /scanners/clamav | jq -e '.type == "clamav" and .clamav.maxFileSizeMb == 2000 and .clamav.maxSignatureAgeHours == 48'
+api /repositories/ghcr | jq -e '.scan.scanners == ["clamav", "metadefender"] and .scan.backgroundScanners == ["metadefender"]'
 
 step "Tokens are written to connection secrets and authenticate"
 for secret in crossplane-system/ci-publisher-token team-a/pypi-team-a-token; do
