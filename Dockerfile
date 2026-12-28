@@ -1,7 +1,7 @@
 # The provider runs the Entrepot Terraform provider in-process, so the image
 # holds only the controller binary: no Terraform CLI or provider plugin.
 # Go cross-compiles on the build platform; nothing runs under emulation.
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS build
 ARG TARGETOS=linux
 ARG TARGETARCH
 ARG VERSION=dev

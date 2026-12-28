@@ -35,12 +35,15 @@ jobs:
       version: ${{ steps.semrel.outputs.version }}
       tag: ${{ steps.semrel.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
+          # semantic-release 26 and its plugins need Node >= 26.13. Resolve the
+          # newest 26.x instead of an older one the runner may have cached.
+          check-latest: true
       - name: Baseline tag for the first release
         # Versions follow the Terraform provider: the first release is v0.4.0,
         # built from terraform-provider-entrepot v0.4.0. semantic-release would
@@ -57,9 +60,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >
           npx --yes
-          -p semantic-release@25.0.9
-          -p @semantic-release/exec@7.1.0
-          -p conventional-changelog-conventionalcommits@9.3.1
+          -p semantic-release@26.0.3
+          -p @semantic-release/exec@8.0.1
+          -p conventional-changelog-conventionalcommits@10.4.3
           semantic-release
 
   publish:
@@ -72,11 +75,11 @@ jobs:
     # Both architectures cross-compile; a build takes a few minutes.
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.release.outputs.tag }}
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
