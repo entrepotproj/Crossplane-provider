@@ -29,6 +29,11 @@
       "description": "Kubernetes and Crossplane libraries move together with Upjet; group them.",
       "matchPackageNames": ["k8s.io/**", "sigs.k8s.io/**", "github.com/crossplane/**"],
       "groupName": "Crossplane and Kubernetes libraries"
+    },
+    {
+      "description": "Temporary: Kubernetes 0.38 moves to structured-merge-diff v7, which no controller-runtime release supports yet (its fake client stops compiling). Stay on 0.37.x; remove this rule once controller-runtime supports 0.38.",
+      "matchPackageNames": ["k8s.io/api", "k8s.io/apiextensions-apiserver", "k8s.io/apimachinery", "k8s.io/client-go", "k8s.io/code-generator", "k8s.io/component-base"],
+      "allowedVersions": "<0.38.0"
     }
   ]
 }
